@@ -1,0 +1,21 @@
+{
+  "blocks": {
+    "gift_builder": {
+      "name": "Gift Builder",
+      "settings": {
+        "heading": {
+          "label": "Heading"
+        },
+        "subheading": {
+          "label": "Subheading"
+        },
+        "button_text": {
+          "label": "Add to cart button"
+        },
+        "accent": {
+          "label": "Accent colour"
+        }
+      }
+    }
+  }
+}

@@ -82,6 +82,7 @@ function SettingsForm({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
   return <s-page heading="Giftora · Gift Builder">
     <s-section heading="Create a gift for your loved one">
       <s-paragraph>Set up box sizes, designs, eligible products and card messages. Shoppers choose each step on your storefront and add the finished box as one cart item.</s-paragraph>
+      <s-paragraph>The Gift Box product is the checkout item behind the widget. Giftora tags it gift-box. Remove it from manually curated Featured collections; for automatic collections, exclude products tagged gift-box. Keep it active and available on the Online Store so the builder can add it to cart.</s-paragraph>
     </s-section>
     {fetcher.data && <s-banner tone={fetcher.data.ok ? "success" : "critical"}>{fetcher.data.message}</s-banner>}
     {!data.syncedAt && <s-banner tone="info">Save settings after linking your Gift Box variants to sync the builder to your storefront.</s-banner>}

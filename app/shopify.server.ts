@@ -7,12 +7,28 @@ import {
 import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
 import prisma from "./db.server";
 
-const shopify = shopifyApp({ polarisUrl: "https://cdn.shopify.com/shopifycloud/polaris-2.js",
+function getAppUrl() {
+  const configuredUrl =
+    process.env.SHOPIFY_APP_URL ||
+    process.env.APP_URL ||
+    (process.env.RAILWAY_PUBLIC_DOMAIN &&
+      `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`) ||
+    (process.env.VERCEL_URL && `https://${process.env.VERCEL_URL}`) ||
+    "";
+
+  if (!configuredUrl) return "";
+  return /^https?:\/\//i.test(configuredUrl)
+    ? configuredUrl.replace(/\/$/, "")
+    : `https://${configuredUrl.replace(/\/$/, "")}`;
+}
+
+const shopify = shopifyApp({
+  polarisUrl: "https://cdn.shopify.com/shopifycloud/polaris-2.js",
   apiKey: process.env.SHOPIFY_API_KEY,
   apiSecretKey: process.env.SHOPIFY_API_SECRET || "",
   apiVersion: ApiVersion.October26,
   scopes: process.env.SCOPES?.split(","),
-  appUrl: process.env.SHOPIFY_APP_URL || "",
+  appUrl: getAppUrl(),
   authPathPrefix: "/auth",
   sessionStorage: new PrismaSessionStorage(prisma),
   distribution: AppDistribution.AppStore,

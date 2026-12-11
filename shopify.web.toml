@@ -2,5 +2,5 @@ name = "Giftora"
 roles = ["frontend", "backend"]
 webhooks_path = "/webhooks/app/uninstalled"
 [commands]
-predev = "node scripts/prepare-db.mjs && npm exec prisma generate"
-dev = "npm exec prisma migrate deploy && npm exec react-router dev"
+predev = "node scripts/prepare-db.mjs && npm exec prisma generate && node scripts/bootstrap-postgres.mjs"
+dev = "npm exec react-router dev"

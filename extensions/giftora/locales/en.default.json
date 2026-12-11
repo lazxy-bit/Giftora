@@ -1,0 +1,13 @@
+{
+  "gift_builder": {
+    "name": "Gift Builder",
+    "setup_title": "Set up Giftora in the app admin first.",
+    "setup_body": "Choose your box sizes, designs and eligible products, then save settings before shoppers can use this builder.",
+    "settings": {
+      "heading": "Heading",
+      "subheading": "Subheading",
+      "button_text": "Add to cart button",
+      "accent": "Accent colour"
+    }
+  }
+}

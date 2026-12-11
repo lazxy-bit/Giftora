@@ -91,6 +91,14 @@ async function updateBoxPrices(admin: Admin, productId: string, boxes: GiftoraCo
   checkErrors(result.productVariantsBulkUpdate);
 }
 
+async function tagGiftBoxProduct(admin: Admin, productId: string) {
+  const result = await graphql(admin, `#graphql
+    mutation GiftoraTagProduct($id: ID!, $tags: [String!]!) {
+      tagsAdd(id: $id, tags: $tags) { userErrors { field message } }
+    }`, { id: productId, tags: ["gift-box"] });
+  checkErrors(result.tagsAdd);
+}
+
 export async function saveSettings(admin: Admin, shop: string, input: unknown) {
   const config = parseConfig(input);
   const linked = config.boxes.filter(box => box.variantId);
@@ -102,6 +110,7 @@ export async function saveSettings(admin: Admin, shop: string, input: unknown) {
     if (nodes.some((node: { product: { title: string } } | null) => !node || node.product.title.toLowerCase() !== "gift box")) throw new Error("Each linked variant must belong to the Shopify product named Gift Box.");
     if (new Set(nodes.map((node: { product: { id: string } }) => node.product.id)).size !== 1) throw new Error("All box variants must belong to one Gift Box product.");
     await updateBoxPrices(admin, nodes[0].product.id, config.boxes);
+    await tagGiftBoxProduct(admin, nodes[0].product.id);
   }
   const productIds = config.eligibleProducts.map(product => product.id);
   if (productIds.length) {
