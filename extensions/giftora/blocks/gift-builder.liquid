@@ -10,15 +10,19 @@
     data-button-text="{{ block.settings.button_text | escape }}"
     style="--giftora-accent: {{ block.settings.accent }}"
     {{ block.shopify_attributes }}>
-    <h2 class="giftora-heading">{{ block.settings.heading | escape }}</h2>
-    <p class="giftora-subheading">{{ block.settings.subheading | escape }}</p>
-    <div class="giftora-wizard-status" role="status" aria-live="polite"></div>
-    <nav class="giftora-steps" aria-label="Gift builder steps"></nav>
-    <div class="giftora-step-content"></div>
-    <div class="giftora-nav">
-      <button type="button" class="giftora-back" hidden>Back</button>
-      <button type="button" class="giftora-next">Continue</button>
-    </div>
+    <button type="button" class="giftora-launch">{{ block.settings.launch_text | escape }}</button>
+    <section class="giftora-panel" hidden aria-label="{{ block.settings.heading | escape }}">
+      <h2 class="giftora-heading">{{ block.settings.heading | escape }}</h2>
+      <p class="giftora-subheading">{{ block.settings.subheading | escape }}</p>
+      <div class="giftora-wizard-status" role="status" aria-live="polite"></div>
+      <nav class="giftora-steps" aria-label="Gift builder steps"></nav>
+      <div class="giftora-step-content"></div>
+      <div class="giftora-nav">
+        <button type="button" class="giftora-back" hidden>Back</button>
+        <button type="button" class="giftora-next">Continue</button>
+      </div>
+      <button type="button" class="giftora-close">Close gift builder</button>
+    </section>
   </div>
 {% elsif request.design_mode %}
   <div class="giftora-setup-note" {{ block.shopify_attributes }}>
@@ -35,6 +39,7 @@
   "stylesheet": "giftora.css",
   "settings": [
     { "type": "text", "id": "heading", "label": "t:blocks.gift_builder.settings.heading.label", "default": "Create a gift for your loved one" },
+    { "type": "text", "id": "launch_text", "label": "Button label", "default": "Build a gift box" },
     { "type": "text", "id": "subheading", "label": "t:blocks.gift_builder.settings.subheading.label", "default": "Choose a box, fill it with thoughtful gifts, and add a personal note." },
     { "type": "text", "id": "button_text", "label": "t:blocks.gift_builder.settings.button_text.label", "default": "Add gift to cart" },
     { "type": "color", "id": "accent", "label": "t:blocks.gift_builder.settings.accent.label", "default": "#713B61" }

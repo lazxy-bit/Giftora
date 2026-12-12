@@ -1,1 +1,188 @@
-(()=>{"use strict";const w=(s,r)=>s.querySelector(r),a=(s,r,h)=>{const y=document.createElement(s);return r&&(y.className=r),h!==void 0&&(y.textContent=h),y},z=s=>{try{const r=new URL(s,location.origin);return r.protocol==="https:"?r.href:""}catch{return""}},P=s=>/^[1-9]\d{0,19}$/.test(String(s)),M=(s,r)=>new Intl.NumberFormat(document.documentElement.lang||"en",{style:"currency",currency:r}).format(s);async function F(s){if(s.dataset.ready==="true")return;s.dataset.ready="true";let r;try{r=JSON.parse(s.dataset.json||"null")}catch{r=null}if(!r||!Array.isArray(r.boxes)||!Array.isArray(r.designs)||!Array.isArray(r.eligibleProducts))return;const h=r.boxes,y=r.designs,D=r.eligibleProducts,L=s.dataset.currency||"INR",B=s.dataset.root||"/",j=`giftora:builder:v1:${s.dataset.shop}:${L}`,A={step:0,box:h[0]?.key||"",design:y[0]?.id||"",items:[],recipient:"",message:"",variants:{}};let e=A;try{const t=JSON.parse(localStorage.getItem(j));t&&typeof t=="object"&&(e={...A,...t,step:Number.isInteger(t.step)?Math.max(0,Math.min(4,t.step)):0,box:h.some(i=>i.key===t.box)?t.box:A.box,design:y.some(i=>i.id===t.design)?t.design:A.design,items:Array.isArray(t.items)?t.items.filter(i=>i&&P(i.variantId)&&typeof i.title=="string").slice(0,20):[],recipient:String(t.recipient||"").slice(0,100),message:String(t.message||"").slice(0,r.cardMessage.maxLength),variants:t.variants&&typeof t.variants=="object"?t.variants:{}})}catch{}const f=()=>h.find(t=>t.key===e.box)||h[0],_=w(s,".giftora-wizard-status"),m=w(s,".giftora-step-content"),O=w(s,".giftora-back"),k=w(s,".giftora-next"),S=["Choose box","Choose design","Fill the box","Card message","Review"];let q=!1,T=!1;function b(){try{localStorage.setItem(j,JSON.stringify(e))}catch{_.textContent="Your browser could not save progress. Keep this page open while building your gift."}}function p(t){_.textContent=t}function J(t,i,o,n){const c=z(i);if(!c)return;const d=a("img",n);d.src=c,d.alt=o,d.loading="lazy",t.append(d)}function $(){return y.find(t=>t.id===e.design)||y[0]}function U(){return e.step===0?!!(f()?.variantId&&P(f().variantId)):e.step===1?!!$():e.step===2?e.items.length===f().capacity:e.step===3?!r.cardMessage.required||!!e.message.trim():!0}function I(){O.hidden=e.step===0,k.textContent=e.step===4?s.dataset.buttonText||"Add gift to cart":e.step===3?"Review your gift":"Continue",k.disabled=T||e.step<4&&!U(),k.setAttribute("aria-label",e.step===4?s.dataset.buttonText||"Add gift to cart":`Continue to ${S[e.step+1]||"cart"}`)}function K(){const t=w(s,".giftora-steps");t.replaceChildren(),S.forEach((i,o)=>{const n=a("span",o===e.step?"is-current":o<e.step?"is-complete":"",`${o+1}. ${i}`);n.setAttribute("aria-current",o===e.step?"step":"false"),t.append(n)})}function x(){m.replaceChildren();const t=a("h3","giftora-step-title",S[e.step]);m.append(t),e.step===0&&Y(),e.step===1&&V(),e.step===2&&Q(),e.step===3&&W(),e.step===4&&X(),K(),I()}function Y(){const t=a("div","giftora-choice-grid");h.forEach(i=>{const o=a("button",`giftora-choice ${i.key===e.box?"is-selected":""}`);o.type="button",o.setAttribute("aria-pressed",String(i.key===e.box));const n=a("strong","",i.name),c=a("span","",`${i.capacity} items`),d=a("span","giftora-price",M(Number(i.price),L));o.append(n,c,d),o.addEventListener("click",()=>{if(e.items.length>i.capacity){p(`Remove ${e.items.length-i.capacity} item(s) before choosing this smaller box.`);return}e.box=i.key,b(),x()}),t.append(o)}),m.append(t)}function V(){const t=a("div","giftora-box-preview");t.setAttribute("aria-label",`Box colour preview: ${$().name}`),t.style.setProperty("--giftora-box-color",$().color),$().imageUrl&&J(t,$().imageUrl,"","giftora-design-image"),m.append(t);const i=a("div","giftora-design-grid");y.forEach(o=>{const n=a("button",`giftora-design ${o.id===e.design?"is-selected":""}`);n.type="button",n.setAttribute("aria-pressed",String(o.id===e.design));const c=a("span","giftora-swatch");c.style.backgroundColor=o.color,c.setAttribute("aria-hidden","true"),n.append(c,a("span","",o.name)),n.addEventListener("click",()=>{e.design=o.id,b(),x()}),i.append(n)}),m.append(i)}async function H(){if(q||s._giftoraProducts)return s._giftoraProducts||[];q=!0,p("Loading eligible gifts\u2026");try{return s._giftoraProducts=await Promise.all(D.map(async t=>{const i=await fetch(`${B}products/${encodeURIComponent(t.handle)}.js`,{credentials:"same-origin"});if(!i.ok)throw new Error(`Could not load ${t.title}.`);return i.json()})),s._giftoraProducts}catch(t){return p(t.message||"Could not load eligible products. Refresh and try again."),[]}finally{q=!1}}function Q(){const t=f(),i=a("p","giftora-count",`${e.items.length} of ${t.capacity} items selected`);i.setAttribute("aria-live","polite"),m.append(i);const o=a("ul","giftora-selected-items");e.items.forEach((d,l)=>{const v=a("li","giftora-selected-item");v.append(a("span","",`${l+1}. ${d.title}`));const u=a("button","giftora-remove","Remove");u.type="button",u.setAttribute("aria-label",`Remove ${d.title}`),u.addEventListener("click",()=>{e.items.splice(l,1),b(),x(),p("Gift removed from the box.")}),v.append(u),o.append(v)}),m.append(o);const n=a("div","giftora-product-grid");if(m.append(n),!D.length){n.append(a("p","giftora-empty","The shop has not selected eligible products yet."));return}const c=a("p","giftora-loading","Loading eligible gifts\u2026");n.append(c),H().then(d=>{if(!(e.step!==2||!s.isConnected)){if(n.replaceChildren(),!d.length){n.append(a("p","giftora-empty","Eligible gifts could not be loaded. Please refresh and try again."));return}d.forEach(l=>{const v=a("article","giftora-product-card");J(v,l.featured_image||l.images?.[0],"","giftora-product-image"),v.append(a("h4","",l.title));const u=a("select","giftora-variant");u.setAttribute("aria-label",`Choose ${l.title} variant`);const C=(l.variants||[]).filter(g=>g.available&&!h.some(E=>String(E.variantId)===String(g.id)));C.forEach(g=>{const E=a("option","",g.title==="Default Title"?l.title:`${g.title} \xB7 ${M(g.price/100,L)}`);E.value=String(g.id),u.append(E)});const G=e.variants[l.handle];C.some(g=>String(g.id)===String(G))&&(u.value=String(G)),u.addEventListener("change",()=>{e.variants[l.handle]=u.value,b()}),C.length>1?v.append(u):C.length===1&&(e.variants[l.handle]=String(C[0].id));const N=a("button","giftora-add-product","Add to box");N.type="button",N.disabled=e.items.length>=t.capacity||!C.length,N.addEventListener("click",()=>{if(e.items.length>=f().capacity)return;const g=C.find(E=>String(E.id)===String(u.value||e.variants[l.handle]));if(!g){p(`No available variants for ${l.title}.`);return}e.items.push({variantId:String(g.id),title:l.title+(g.title==="Default Title"?"":` \u2014 ${g.title}`)}),b(),x(),p(`${l.title} added. ${e.items.length} of ${f().capacity} items selected.`)}),v.append(N),n.append(v)})}})}function W(){const t=a("label","giftora-label","Recipient name (optional)"),i=a("input","giftora-input");i.type="text",i.maxLength=100,i.autocomplete="off",i.value=e.recipient,t.append(i);const o=a("label","giftora-label",`Card message${r.cardMessage.required?" (required)":" (optional)"}`),n=a("textarea","giftora-message-input");n.maxLength=r.cardMessage.maxLength,n.rows=4,n.value=e.message,n.setAttribute("aria-describedby","giftora-message-count"),o.append(n);const c=a("span","giftora-character-count",`${e.message.length} / ${r.cardMessage.maxLength}`);if(c.id="giftora-message-count",i.addEventListener("input",()=>{e.recipient=i.value,b()}),n.addEventListener("input",()=>{e.message=n.value.slice(0,r.cardMessage.maxLength),c.textContent=`${e.message.length} / ${r.cardMessage.maxLength}`,b(),I()}),m.append(t,o,c),r.cardMessage.required){const d=a("p","giftora-required","A card message is needed to continue.");d.hidden=!!e.message.trim(),n.addEventListener("input",()=>{d.hidden=!!e.message.trim()}),m.append(d)}}function X(){const t=a("dl","giftora-review"),i=$();[["Box",`${f().name} \xB7 ${f().capacity} items \xB7 ${M(Number(f().price),L)}`],["Design",i.name],["Recipient",e.recipient.trim()||"Not specified"],...e.items.map((n,c)=>[`Item ${c+1}`,n.title]),["Card message",e.message.trim()||"No message"]].forEach(([n,c])=>{t.append(a("dt","",n),a("dd","",c))}),m.append(t)}async function Z(){const t=f();if(!(!t||!P(t.variantId)||e.items.length!==t.capacity||r.cardMessage.required&&!e.message.trim())){T=!0,I(),p("Adding your gift to cart\u2026");try{const o={Design:$().name,Recipient:e.recipient.trim()||"Not specified","Card message":e.message.trim()||"No message",_item_ids:e.items.map(d=>d.variantId).join(",")};e.items.forEach((d,l)=>{o[`Item ${l+1}`]=d.title});const n=await fetch(`${B}cart/add.js`,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({items:[{id:t.variantId,quantity:1,properties:o}]})}),c=await n.json();if(!n.ok)throw new Error(c.description||c.message||"Shopify could not add your gift to the cart.");localStorage.removeItem(j),location.assign(`${B}cart`)}catch(i){T=!1,I(),p(i.message||"Could not add the gift. Your selections are saved so you can try again.")}}}O.addEventListener("click",()=>{e.step>0&&(e.step-=1,b(),x())}),k.addEventListener("click",()=>{if(!U()){e.step===0?p("Link the Gift Box variants in the Giftora admin before using the builder."):e.step===2?p(`Choose exactly ${f().capacity} items to continue.`):e.step===3&&p("Enter a card message to continue.");return}if(e.step===4){Z();return}e.step+=1,b(),x()}),x(),p(S[e.step]?`Step ${e.step+1} of ${S.length}: ${S[e.step]}.`:"")}function R(){document.querySelectorAll("[data-giftora-builder]").forEach(s=>F(s))}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",R):R(),document.addEventListener("shopify:section:load",R)})();
+(() => {
+  const $ = (root, selector) => root.querySelector(selector);
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const validId = value => /^[1-9]\d{0,19}$/.test(String(value));
+  const money = (value, currency) => new Intl.NumberFormat(document.documentElement.lang || "en", { style: "currency", currency }).format(value);
+
+  function init(root) {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "true";
+    let config;
+    try { config = JSON.parse(root.dataset.json || "null"); } catch { return; }
+    if (!config?.boxes?.length || !config?.designs?.length || !Array.isArray(config.eligibleProducts)) return;
+
+    const boxes = config.boxes;
+    const designs = config.designs;
+    const currency = root.dataset.currency || "INR";
+    const base = root.dataset.root || "/";
+    const storageKey = `giftora:builder:v2:${root.dataset.shop}:${currency}`;
+    const initial = { step: 0, box: boxes[0].key, design: designs[0].id, items: [], recipient: "", message: "", variants: {} };
+    let state = initial;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved && typeof saved === "object") state = {
+        ...initial, ...saved,
+        box: boxes.some(box => box.key === saved.box) ? saved.box : initial.box,
+        design: designs.some(design => design.id === saved.design) ? saved.design : initial.design,
+        step: Number.isInteger(saved.step) ? Math.max(0, Math.min(4, saved.step)) : 0,
+        items: Array.isArray(saved.items) ? saved.items.filter(item => item && validId(item.variantId) && typeof item.title === "string").slice(0, 20) : [],
+        recipient: String(saved.recipient || "").slice(0, 100),
+        message: String(saved.message || "").slice(0, config.cardMessage.maxLength),
+        variants: saved.variants && typeof saved.variants === "object" ? saved.variants : {},
+      };
+    } catch { /* start a fresh builder */ }
+
+    const panel = $(root, ".giftora-panel");
+    const launch = $(root, ".giftora-launch");
+    const status = $(root, ".giftora-wizard-status");
+    const content = $(root, ".giftora-step-content");
+    const back = $(root, ".giftora-back");
+    const next = $(root, ".giftora-next");
+    const close = $(root, ".giftora-close");
+    const steps = ["Choose box size", "Choose design", "Fill your box", "Card message", "Review"];
+    let submitting = false;
+    let productData;
+    const box = () => boxes.find(item => item.key === state.box) || boxes[0];
+    const design = () => designs.find(item => item.id === state.design) || designs[0];
+    const save = () => { try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { status.textContent = "Keep this page open to preserve your selections."; } };
+    const say = text => { status.textContent = text; };
+    const image = (parent, src, className) => {
+      if (!src) return;
+      try { const url = new URL(src, location.origin); if (url.protocol !== "https:") return; const img = el("img", className); img.src = url.href; img.alt = ""; img.loading = "lazy"; parent.append(img); } catch { /* ignore invalid image URL */ }
+    };
+    const canContinue = () => state.step === 0 ? validId(box().variantId) : state.step === 2 ? state.items.length === box().capacity : state.step === 3 ? !config.cardMessage.required || !!state.message.trim() : true;
+
+    function updateNav() {
+      back.hidden = state.step === 0;
+      next.textContent = state.step === 4 ? root.dataset.buttonText || "Add gift to cart" : state.step === 3 ? "Review your gift" : "Continue";
+      next.disabled = submitting || (state.step < 4 && !canContinue());
+    }
+    function renderSteps() {
+      const nav = $(root, ".giftora-steps"); nav.replaceChildren();
+      steps.forEach((label, index) => {
+        const item = el("span", index === state.step ? "is-current" : index < state.step ? "is-complete" : "", `${index + 1}. ${label}`);
+        if (index === state.step) item.setAttribute("aria-current", "step");
+        nav.append(item);
+      });
+    }
+    function chooseBox() {
+      const grid = el("div", "giftora-choice-grid");
+      boxes.forEach(item => {
+        const button = el("button", `giftora-choice ${item.key === state.box ? "is-selected" : ""}`);
+        button.type = "button"; button.setAttribute("aria-pressed", String(item.key === state.box));
+        button.append(el("strong", "", item.name), el("span", "", `Holds ${item.capacity} items`), el("span", "giftora-price", money(Number(item.price), currency)));
+        button.addEventListener("click", () => {
+          if (state.items.length > item.capacity) { say(`Remove ${state.items.length - item.capacity} item(s) before choosing this smaller box.`); return; }
+          state.box = item.key; save(); render();
+        });
+        grid.append(button);
+      });
+      content.append(grid);
+    }
+    function chooseDesign() {
+      const preview = el("div", "giftora-box-preview");
+      preview.style.setProperty("--giftora-box-color", design().color); image(preview, design().imageUrl, "giftora-design-image"); content.append(preview);
+      const grid = el("div", "giftora-design-grid");
+      designs.forEach(item => {
+        const button = el("button", `giftora-design ${item.id === state.design ? "is-selected" : ""}`);
+        button.type = "button"; button.setAttribute("aria-pressed", String(item.id === state.design));
+        const swatch = el("span", "giftora-swatch"); swatch.style.backgroundColor = item.color; swatch.setAttribute("aria-hidden", "true");
+        button.append(swatch, el("span", "", item.name)); button.addEventListener("click", () => { state.design = item.id; save(); render(); }); grid.append(button);
+      });
+      content.append(grid);
+    }
+    async function loadProducts() {
+      if (productData) return productData;
+      productData = await Promise.all(config.eligibleProducts.map(async item => {
+        const response = await fetch(`${base}products/${encodeURIComponent(item.handle)}.js`, { credentials: "same-origin" });
+        if (!response.ok) throw new Error(`Could not load ${item.title}.`);
+        return response.json();
+      }));
+      return productData;
+    }
+    function fillBox() {
+      const capacity = box().capacity;
+      const count = el("p", "giftora-count", `${state.items.length} of ${capacity} items selected`); count.setAttribute("aria-live", "polite"); content.append(count);
+      const selected = el("ul", "giftora-selected-items");
+      state.items.forEach((item, index) => {
+        const row = el("li", "giftora-selected-item"); row.append(el("span", "", `${index + 1}. ${item.title}`));
+        const remove = el("button", "giftora-remove", "Remove"); remove.type = "button"; remove.addEventListener("click", () => { state.items.splice(index, 1); save(); render(); }); row.append(remove); selected.append(row);
+      });
+      content.append(selected);
+      const grid = el("div", "giftora-product-grid"); content.append(grid);
+      if (!config.eligibleProducts.length) { grid.append(el("p", "giftora-empty", "The shop has not selected eligible products yet.")); return; }
+      grid.append(el("p", "giftora-loading", "Loading eligible gifts…"));
+      loadProducts().then(products => {
+        if (state.step !== 2 || !root.isConnected) return;
+        grid.replaceChildren();
+        products.forEach(product => {
+          const card = el("article", "giftora-product-card"); image(card, product.featured_image || product.images?.[0], "giftora-product-image");
+          card.append(el("h4", "", product.title));
+          const select = el("select", "giftora-variant"); select.setAttribute("aria-label", `Choose ${product.title} variant`);
+          const variants = (product.variants || []).filter(variant => variant.available && !boxes.some(item => String(item.variantId) === String(variant.id)));
+          variants.forEach(variant => { const option = el("option", "", `${variant.title === "Default Title" ? product.title : variant.title} · ${money(variant.price / 100, currency)}`); option.value = String(variant.id); select.append(option); });
+          if (variants.some(variant => String(variant.id) === String(state.variants[product.handle]))) select.value = String(state.variants[product.handle]);
+          select.addEventListener("change", () => { state.variants[product.handle] = select.value; save(); });
+          if (variants.length > 1) card.append(select); else if (variants.length === 1) state.variants[product.handle] = String(variants[0].id);
+          const add = el("button", "giftora-add-product", "Add to box"); add.type = "button"; add.disabled = state.items.length >= capacity || !variants.length;
+          add.addEventListener("click", () => {
+            if (state.items.length >= box().capacity) return;
+            const variant = variants.find(item => String(item.id) === String(select.value || state.variants[product.handle]));
+            if (!variant) { say(`No available variants for ${product.title}.`); return; }
+            state.items.push({ variantId: String(variant.id), title: product.title + (variant.title === "Default Title" ? "" : ` — ${variant.title}`) }); save(); render(); say(`${product.title} added to your box.`);
+          });
+          card.append(add); grid.append(card);
+        });
+      }).catch(error => { grid.replaceChildren(el("p", "giftora-empty", error.message || "Could not load eligible products. Refresh and try again.")); });
+    }
+    function messageStep() {
+      const recipientLabel = el("label", "giftora-label", "Recipient name (optional)");
+      const recipient = el("input", "giftora-input"); recipient.maxLength = 100; recipient.value = state.recipient; recipientLabel.append(recipient);
+      const messageLabel = el("label", "giftora-label", `Card message${config.cardMessage.required ? " (required)" : " (optional)"}`);
+      const message = el("textarea", "giftora-message-input"); message.maxLength = config.cardMessage.maxLength; message.rows = 4; message.value = state.message; messageLabel.append(message);
+      const counter = el("span", "giftora-character-count", `${state.message.length} / ${config.cardMessage.maxLength}`);
+      recipient.addEventListener("input", () => { state.recipient = recipient.value; save(); });
+      message.addEventListener("input", () => { state.message = message.value.slice(0, config.cardMessage.maxLength); counter.textContent = `${state.message.length} / ${config.cardMessage.maxLength}`; save(); updateNav(); });
+      content.append(recipientLabel, messageLabel, counter);
+    }
+    function review() {
+      const list = el("dl", "giftora-review");
+      [["Box", `${box().name} · ${box().capacity} items · ${money(Number(box().price), currency)}`], ["Design", design().name], ["Recipient", state.recipient.trim() || "Not specified"], ...state.items.map((item, index) => [`Gift ${index + 1}`, item.title]), ["Card message", state.message.trim() || "No message"], ["Gift item total", "Each selected gift is added at its listed price"]].forEach(([term, value]) => list.append(el("dt", "", term), el("dd", "", value)));
+      content.append(list);
+    }
+    function render() {
+      content.replaceChildren(); content.append(el("h3", "giftora-step-title", steps[state.step]));
+      if (state.step === 0) chooseBox(); else if (state.step === 1) chooseDesign(); else if (state.step === 2) fillBox(); else if (state.step === 3) messageStep(); else review();
+      renderSteps(); updateNav();
+    }
+    async function addToCart() {
+      const chosenBox = box();
+      if (!validId(chosenBox.variantId) || state.items.length !== chosenBox.capacity || (config.cardMessage.required && !state.message.trim())) return;
+      submitting = true; updateNav(); say("Adding your gift and selected items to the cart…");
+      try {
+        const common = { _Giftora_design: design().name, _Giftora_recipient: state.recipient.trim() || "Not specified", _Giftora_message: state.message.trim() || "No message" };
+        const items = [{ id: String(chosenBox.variantId), quantity: 1, properties: { ...common, _Giftora_box: chosenBox.name, _Giftora_contents: state.items.map(item => item.title).join(", ") } }, ...state.items.map((item, index) => ({ id: String(item.variantId), quantity: 1, properties: { ...common, _Giftora_box: chosenBox.name, _Giftora_item: `${index + 1} of ${chosenBox.capacity}` } }))];
+        const response = await fetch(`${base}cart/add.js`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ items }) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.description || result.message || "Shopify could not add the gift to the cart.");
+        localStorage.removeItem(storageKey); location.assign(`${base}cart`);
+      } catch (error) { submitting = false; updateNav(); say(error.message || "Could not add the gift. Your selections are saved so you can try again."); }
+    }
+    launch.addEventListener("click", () => { panel.hidden = false; launch.hidden = true; render(); panel.scrollIntoView({ behavior: "smooth", block: "start" }); say(`Step 1 of ${steps.length}: ${steps[0]}.`); });
+    close.addEventListener("click", () => { panel.hidden = true; launch.hidden = false; launch.focus(); });
+    back.addEventListener("click", () => { if (state.step > 0) { state.step--; save(); render(); } });
+    next.addEventListener("click", () => {
+      if (!canContinue()) { say(state.step === 0 ? "Link the Gift Box variants in Giftora settings before using the builder." : state.step === 2 ? `Choose exactly ${box().capacity} items to continue.` : "Enter a card message to continue."); return; }
+      if (state.step === 4) { addToCart(); return; }
+      state.step++; save(); render();
+    });
+  }
+  function scan() { document.querySelectorAll("[data-giftora-builder]").forEach(init); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();
+  document.addEventListener("shopify:section:load", scan);
+})();
