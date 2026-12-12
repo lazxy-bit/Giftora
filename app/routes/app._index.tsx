@@ -60,7 +60,7 @@ function SettingsForm({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
   useEffect(() => {
     if (!fetcher.data?.ok) return;
     setConfig(fetcher.data.config);
-    setVariantIds(fetcher.data.config.boxes.map(box => box.variantId ? `gid://shopify/ProductVariant/${box.variantId}` : ""));
+    setVariantIds(fetcher.data.config.boxes.map((box: GiftoraConfig["boxes"][number]) => box.variantId ? `gid://shopify/ProductVariant/${box.variantId}` : ""));
   }, [fetcher.data]);
 
   function boxField(index: number, key: "name" | "capacity" | "price" | "active" | "imageUrl" | "description", value: string | number | boolean) {
