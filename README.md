@@ -48,16 +48,16 @@ npm.cmd run dev
 
 ## Merchant setup
 
-Open Giftora in Shopify admin and configure the three box sizes, designs, eligible products, and card message rules. Use **Create Gift Box product** to create an active product with one size variant per box, or select an existing **Gift Box** product and map its variants. Saving validates the product and variants, updates their prices, stores the config in the existing `GiftoraSettings` JSON field, and syncs it to the app installation's `giftora.settings` metafield.
+Open Giftora in Shopify admin and configure the three box sizes, active status, capacity, fixed box prices, optional box images/descriptions, designs, eligible products and per-product quantity limits. Use **Create Gift Box product** to create an active product with one size variant per box, or select an existing **Gift Box** product and map its variants. Saving validates the settings, updates linked variant prices, stores the config in the existing `GiftoraSettings` JSON field, and syncs it to the app installation's `giftora.settings` metafield.
 
 The Gift Box product is the cart's purchasable container, while the Gift Builder app block is the storefront widget. Giftora tags the linked container product `gift-box`. Remove that product from any manually curated Featured collection. For automatic collections, add a condition that excludes products tagged `gift-box`. Keep the product active and published to the Online Store so `/cart/add.js` can add the selected box variant.
 
-In **Online Store → Pages**, create a **Build a gift** page. In the Horizon theme editor, open that page template and add **Apps → Gift Builder**. Set the heading, subheading, button text, and accent colour, then save. Shoppers choose a box, design, eligible products, and a message, review their selection, and add it to cart as one Gift Box variant line with item properties.
+In **Online Store → Pages**, create a **Build a gift** page. In the Horizon theme editor, open that page template and add **Apps → Gift Builder**. Set the heading, subheading, launch button text, cart button text, and accent colour, then save. Shoppers open the modal, choose an active box, design, eligible products and quantities, review the live total, and add the box plus selected product variants as real Shopify cart lines. Shopify charges the current price for each variant.
 
 ## Demo limitations
 
 - The Gift Box product is created active, but the merchant must publish it to the Online Store sales channel.
-- The cart charges the selected Gift Box variant price only; item prices are not added to the total.
-- Selected items appear as properties on one product line, not as separate fulfillable bundle components.
-- `_item_ids` is browser-submitted cart data, not a signed or tamper-proof composition.
+- Box and selected product variants are separate cart lines, so shoppers can see the products and Shopify's actual prices. They are not yet an atomic bundle: shoppers can remove lines independently.
+- Capacity and per-product limits are checked in the storefront builder, but a customer can bypass browser-side checks by modifying cart requests. Enforcing composition rules at checkout requires a deployed Shopify Cart and Checkout Validation Function and its activation/configuration.
+- The Gift Box image field accepts an HTTPS image URL; direct Shopify file upload is not included.
 - The legacy orders/create route acknowledges events but does not deduct component inventory. The existing `InventoryJob` schema remains for compatibility.

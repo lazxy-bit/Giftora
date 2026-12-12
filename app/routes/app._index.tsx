@@ -54,7 +54,7 @@ function SettingsForm({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
   const busy = fetcher.state !== "idle";
   const selectedGiftBox = data.products.find(product => product.id === productId);
 
-  function boxField(index: number, key: "name" | "capacity" | "price", value: string | number) {
+  function boxField(index: number, key: "name" | "capacity" | "price" | "active" | "imageUrl" | "description", value: string | number | boolean) {
     setConfig(current => ({ ...current, boxes: current.boxes.map((box, i) => i === index ? { ...box, [key]: value } : box) }));
   }
   function designField(index: number, key: "name" | "color" | "imageUrl", value: string) {
@@ -63,7 +63,7 @@ function SettingsForm({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
   async function chooseProducts() {
     try {
       const chosen = await window.shopify?.resourcePicker({ type: "product", action: "select", multiple: true, selectionIds: config.eligibleProducts.map(product => ({ id: product.id })) });
-      if (chosen) setConfig(current => ({ ...current, eligibleProducts: chosen.map(product => ({ id: product.id, title: product.title, handle: product.handle })) }));
+      if (chosen) setConfig(current => ({ ...current, eligibleProducts: chosen.map(product => ({ ...product, maxQuantity: current.eligibleProducts.find(existing => existing.id === product.id)?.maxQuantity ?? 20 })) }));
     } catch (error) {
       console.error("Shopify product picker failed", error);
     }
@@ -81,7 +81,7 @@ function SettingsForm({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
 
   return <s-page heading="Giftora · Gift Builder">
     <s-section heading="Create a gift for your loved one">
-      <s-paragraph>Set up box sizes, designs, eligible products and card messages. Shoppers choose each step on your storefront and add the finished box as one cart item.</s-paragraph>
+      <s-paragraph>Set up active box sizes, designs, eligible products and per product quantity limits. Shoppers choose a size, build a box, review the live total, and add the box and contents to the Shopify cart.</s-paragraph>
       <s-paragraph>The Gift Box product is the checkout item behind the widget. Giftora tags it gift-box. Remove it from manually curated Featured collections; for automatic collections, exclude products tagged gift-box. Keep it active and available on the Online Store so the builder can add it to cart.</s-paragraph>
     </s-section>
     {fetcher.data && <s-banner tone={fetcher.data.ok ? "success" : "critical"}>{fetcher.data.message}</s-banner>}
@@ -93,8 +93,11 @@ function SettingsForm({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
         {config.boxes.map((box, index) => <s-section key={box.key} heading={box.name}>
           <s-stack gap="base">
             <s-text-field label="Name" value={box.name} required onInput={event => boxField(index, "name", event.currentTarget.value)} />
+            <s-checkbox label="Show this box size to customers" checked={box.active} onChange={event => boxField(index, "active", event.currentTarget.checked)} />
             <s-number-field label="Capacity (items)" value={String(box.capacity)} min={1} max={20} step={1} onInput={event => boxField(index, "capacity", Number(event.currentTarget.value))} />
             <s-number-field label="Price in store currency" value={String(box.price)} min={0} step={0.01} onInput={event => boxField(index, "price", Number(event.currentTarget.value))} />
+            <s-text-field label="Description (optional)" value={box.description} onInput={event => boxField(index, "description", event.currentTarget.value)} />
+            <s-text-field label="Box image URL (HTTPS, optional)" value={box.imageUrl} onInput={event => boxField(index, "imageUrl", event.currentTarget.value)} />
           </s-stack>
         </s-section>)}
         <s-button variant="primary" disabled={busy} loading={busy} onClick={() => submit("create")}>Create Gift Box product</s-button>
@@ -132,7 +135,12 @@ function SettingsForm({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
     <s-section heading="Eligible products">
       <s-paragraph>Only selected products appear in the gift builder. Select products from your Shopify catalog.</s-paragraph>
       <s-button onClick={chooseProducts}>Choose eligible products</s-button>
-      {config.eligibleProducts.length ? <ul>{config.eligibleProducts.map(product => <li key={product.id}>{product.title} · /products/{product.handle}</li>)}</ul> : <s-paragraph>No eligible products selected yet.</s-paragraph>}
+      {config.eligibleProducts.length ? <ul>{config.eligibleProducts.map((product, index) => <li key={product.id}>
+        <s-stack gap="base">
+          <s-paragraph>{product.title} · /products/{product.handle}</s-paragraph>
+          <s-number-field label={`Maximum quantity per box for ${product.title}`} value={String(product.maxQuantity)} min={1} max={20} step={1} onInput={event => setConfig(current => ({ ...current, eligibleProducts: current.eligibleProducts.map((item, itemIndex) => itemIndex === index ? { ...item, maxQuantity: Number(event.currentTarget.value) } : item) }))} />
+        </s-stack>
+      </li>)}</ul> : <s-paragraph>No eligible products selected yet.</s-paragraph>}
     </s-section>
 
     <s-section heading="Card message">

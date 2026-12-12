@@ -117,7 +117,8 @@ export async function saveSettings(admin: Admin, shop: string, input: unknown) {
     const { nodes } = await graphql(admin, `#graphql
       query GiftoraEligibleProducts($ids: [ID!]!) { nodes(ids: $ids) { ... on Product { id handle title } } }`, { ids: productIds });
     if (nodes.some((node: { id: string } | null) => !node)) throw new Error("An eligible product no longer exists. Choose the eligible products again.");
-    config.eligibleProducts = nodes;
+    const limits = new Map(config.eligibleProducts.map(product => [product.id, product.maxQuantity]));
+    config.eligibleProducts = nodes.map((product: { id: string; handle: string; title: string }) => ({ ...product, maxQuantity: limits.get(product.id) ?? 20 }));
   }
   await db.giftoraSettings.upsert({ where: { shop }, create: { shop, config: JSON.stringify(config) }, update: { config: JSON.stringify(config), syncedAt: null } });
   const data = await graphql(admin, `#graphql query GiftoraInstallation { currentAppInstallation { id } }`);
