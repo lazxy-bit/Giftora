@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFetcher, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 import { authenticate } from "../shopify.server";
 import { createGiftBoxProduct, findGiftBoxProducts, getSettings, linkGiftBoxVariants, saveSettings } from "../lib/settings.server";
@@ -53,6 +53,12 @@ function SettingsForm({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
   const fetcher = useFetcher<typeof action>();
   const busy = fetcher.state !== "idle";
   const selectedGiftBox = data.products.find(product => product.id === productId);
+
+  useEffect(() => {
+    if (!fetcher.data?.ok) return;
+    setConfig(fetcher.data.config);
+    setVariantIds(fetcher.data.config.boxes.map(box => box.variantId ? `gid://shopify/ProductVariant/${box.variantId}` : ""));
+  }, [fetcher.data]);
 
   function boxField(index: number, key: "name" | "capacity" | "price" | "active" | "imageUrl" | "description", value: string | number | boolean) {
     setConfig(current => ({ ...current, boxes: current.boxes.map((box, i) => i === index ? { ...box, [key]: value } : box) }));
