@@ -36,7 +36,7 @@ function runPrisma(args) {
 }
 
 try {
-  const [{ migrationTable }] = await prisma.$queryRaw`SELECT to_regclass('public._prisma_migrations') AS "migrationTable"`;
+  const [{ migrationTable }] = await prisma.$queryRaw`SELECT to_regclass('public._prisma_migrations')::text AS "migrationTable"`;
   const recorded = migrationTable
     ? await prisma.$queryRaw`SELECT migration_name AS name FROM "_prisma_migrations"`
     : [];

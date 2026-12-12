@@ -2,7 +2,7 @@
 
 client_id = "0dfb512ed288e922af6c190ef4c0ad95"
 name = "Giftora"
-application_url = "https://example.com"
+application_url = "https://giftora-749m.vercel.app"
 embedded = true
 
 [webhooks]
@@ -13,7 +13,7 @@ api_version = "2027-01"
 scopes = "write_products"
 
 [auth]
-redirect_urls = [ "https://example.com/auth/callback" ]
+redirect_urls = [ "https://giftora-749m.vercel.app/auth/callback" ]
 
 [build]
 automatically_update_urls_on_dev = true
