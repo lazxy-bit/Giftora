@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFetcher, useLoaderData, type ActionFunctionArgs, type LoaderFunctionArgs } from "react-router";
 import { authenticate } from "../shopify.server";
-import { createGiftBoxProduct, findGiftBoxProducts, getSettings, linkGiftBoxVariants, saveSettings } from "../lib/settings.server";
+import { createGiftBoxProduct, ensureStorefrontSettings, findGiftBoxProducts, getSettings, linkGiftBoxVariants, saveSettings } from "../lib/settings.server";
 import type { GiftoraConfig } from "../lib/config";
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -10,6 +10,9 @@ export async function loader({ request }: LoaderFunctionArgs) {
     getSettings(session.shop),
     findGiftBoxProducts(admin),
   ]);
+  if (settings.hasSavedSettings) {
+    await ensureStorefrontSettings(admin, session.shop, settings.config);
+  }
   return { ...settings, products };
 }
 

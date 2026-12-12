@@ -12,11 +12,36 @@ export type ExistingGiftBox = {
 export async function getSettings(shop: string) {
   const row = await db.giftoraSettings.findUnique({ where: { shop } });
   let config = defaults;
+  let hasSavedSettings = false;
   if (row) {
-    try { config = parseConfig(JSON.parse(row.config)); }
+    try { config = parseConfig(JSON.parse(row.config)); hasSavedSettings = true; }
     catch (error) { console.error("Invalid saved Giftora configuration", { shop, error: String(error) }); }
   }
-  return { config, syncedAt: row?.syncedAt?.toISOString() || null };
+  return { config, syncedAt: row?.syncedAt?.toISOString() || null, hasSavedSettings };
+}
+
+export async function ensureStorefrontSettings(admin: Admin, shop: string, input: unknown) {
+  const config = parseConfig(input);
+  const installation = await graphql(admin, `#graphql
+    query GiftoraCurrentInstallationSettings {
+      currentAppInstallation {
+        id
+        metafield(namespace: "giftora", key: "settings") { value }
+      }
+    }`);
+  const expected = JSON.stringify(config);
+  let isCurrent = false;
+  try { isCurrent = JSON.stringify(JSON.parse(installation.currentAppInstallation.metafield?.value || "null")) === expected; }
+  catch { /* Replace a missing or invalid storefront configuration below. */ }
+  if (!isCurrent) {
+    const result = await graphql(admin, `#graphql
+      mutation GiftoraRepairStorefrontSettings($metafields: [MetafieldsSetInput!]!) {
+        metafieldsSet(metafields: $metafields) { userErrors { field message } }
+      }`, { metafields: [{ ownerId: installation.currentAppInstallation.id, namespace: "giftora", key: "settings", type: "json", value: expected }] });
+    checkErrors(result.metafieldsSet);
+  }
+  await db.giftoraSettings.update({ where: { shop }, data: { syncedAt: new Date() } });
+  return config;
 }
 
 export async function findGiftBoxProducts(admin: Admin): Promise<ExistingGiftBox[]> {
@@ -121,12 +146,6 @@ export async function saveSettings(admin: Admin, shop: string, input: unknown) {
     config.eligibleProducts = nodes.map((product: { id: string; handle: string; title: string }) => ({ ...product, maxQuantity: limits.get(product.id) ?? 20 }));
   }
   await db.giftoraSettings.upsert({ where: { shop }, create: { shop, config: JSON.stringify(config) }, update: { config: JSON.stringify(config), syncedAt: null } });
-  const data = await graphql(admin, `#graphql query GiftoraInstallation { currentAppInstallation { id } }`);
-  const synced = await graphql(admin, `#graphql
-    mutation GiftoraSettings($metafields: [MetafieldsSetInput!]!) {
-      metafieldsSet(metafields: $metafields) { userErrors { field message } }
-    }`, { metafields: [{ ownerId: data.currentAppInstallation.id, namespace: "giftora", key: "settings", type: "json", value: JSON.stringify(config) }] });
-  checkErrors(synced.metafieldsSet);
-  await db.giftoraSettings.update({ where: { shop }, data: { syncedAt: new Date() } });
+  await ensureStorefrontSettings(admin, shop, config);
   return config;
 }
