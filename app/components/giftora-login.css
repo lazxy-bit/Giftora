@@ -71,3 +71,24 @@
 @media (max-width: 720px) { .giftora-login { grid-template-columns: 1fr; padding: 10px; gap: 10px; overflow: visible; }.giftora-login-story { min-height: auto; padding: 22px; border-radius: 21px; }.giftora-login-copy { margin-top: 32px; }.giftora-login-copy h1 { font-size: clamp(36px, 10vw, 52px); }.giftora-login-intro { margin-top: 14px; font-size: 13px; }.giftora-hero-art { flex-basis: 230px; min-height: 230px; max-height: 270px; margin: 22px 0 12px; }.giftora-gift-box { width: 190px; height: 135px; }.giftora-login-benefits { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }.giftora-login-benefits > div { display: grid; gap: 7px; }.giftora-login-benefits strong { font-size: 10px; }.giftora-login-benefits small { font-size: 9px; }.giftora-login-panel { min-height: auto; padding: 8px 5px 18px; }.giftora-login-card { padding: 30px 24px; border-radius: 22px; }.giftora-login-footer { padding: 0 5px; } }
 @media (max-width: 420px) { .giftora-login-benefits { grid-template-columns: 1fr; }.giftora-login-benefits > div { display: flex; }.giftora-login-benefits small { font-size: 10px; }.giftora-login-footer { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+/* Compact login layout to keep the store connection in focus. */
+.giftora-login-story { padding: clamp(22px, 3vw, 42px); border-radius: 26px; }
+.giftora-login-copy { margin-top: clamp(26px, 4vh, 46px); }
+.giftora-login-copy h1 { font-size: clamp(36px, 4vw, 52px); }
+.giftora-login-intro { margin-top: 16px; font-size: 14px; line-height: 1.65; }
+.giftora-hero-art { flex: 0 1 230px; min-height: 210px; max-height: 280px; margin: 17px 0 10px; border-radius: 21px; }
+.giftora-gift-box { width: clamp(150px, 18vw, 220px); height: clamp(108px, 13vw, 155px); }
+.giftora-login-panel { padding: clamp(12px, 2.4vw, 32px); }
+.giftora-login-card { width: min(100%, 430px); padding: clamp(26px, 3vw, 38px); border-radius: 24px; box-shadow: 0 20px 56px rgb(56 34 65 / 9%); }
+.giftora-login-emblem { width: 58px; height: 58px; margin-bottom: 17px; border-radius: 19px 19px 19px 6px; }
+.giftora-login-emblem .giftora-mark { transform: scale(.78) rotate(-4deg); }
+.giftora-login-card h2 { font-size: clamp(28px, 2.6vw, 34px); }
+.giftora-login-card-copy { margin: 9px 0 24px; font-size: 13px; }
+.giftora-shop-field { min-height: 52px; padding-inline: 15px; border-radius: 12px; }
+.giftora-login-submit { min-height: 50px; margin-top: 19px; border-radius: 12px; font-size: 13px; }
+.giftora-login-divider { margin: 21px 0 14px; }
+.giftora-login-support { margin-top: 20px; font-size: 11px; }
+.giftora-login-footer { width: min(100%, 430px); margin-top: 16px; }
+@media (max-width: 960px) { .giftora-login-story { min-height: auto; padding: 25px; }.giftora-login-copy h1 { font-size: clamp(36px, 4.5vw, 50px); } }
+@media (max-width: 720px) { .giftora-login-story { padding: 22px; }.giftora-login-copy { margin-top: 28px; }.giftora-login-copy h1 { font-size: clamp(36px, 10vw, 50px); }.giftora-hero-art { flex-basis: 210px; min-height: 200px; max-height: 240px; }.giftora-gift-box { width: 175px; height: 125px; }.giftora-login-panel { padding: 8px 5px 18px; }.giftora-login-card { padding: 27px 23px; } }

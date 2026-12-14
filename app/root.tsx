@@ -1,5 +1,7 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
-import "./styles/giftora.css";
+import giftoraStylesheet from "./styles/giftora.css?url";
+
+export const links = () => [{ rel: "stylesheet", href: giftoraStylesheet }];
 
 export default function App() {
   return (

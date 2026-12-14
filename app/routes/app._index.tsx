@@ -42,67 +42,64 @@ export default function Dashboard() {
   const completeCount = Object.values(data.checks).filter(Boolean).length;
   const nextSetupStep = setupRoutes.find(step => !data.checks[step.id]) || setupRoutes[setupRoutes.length - 1];
 
-  return <s-page heading="Giftora dashboard">
-    <s-section>
-      <div className="giftora-dashboard-hero" style={{ padding: "24px clamp(20px, 4vw, 40px)", borderRadius: 18, background: "#F1EAF5", border: "1px solid #e6ddea" }}>
-        <p style={{ margin: "0 0 8px", color: "#684477", fontSize: 13, letterSpacing: ".12em", textTransform: "uppercase" }}>A thoughtful way to give</p>
-        <h1 style={{ margin: "0 0 10px", color: "#48264F", font: "500 clamp(28px, 4vw, 40px)/1.15 Georgia, serif" }}>Welcome to Giftora</h1>
-        <p style={{ margin: 0, color: "#766D7B" }}>Your gifting experience for {data.shopLabel}.</p>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20 }}>
-          <Link to={nextSetupStep.href}><s-button variant="primary">{completeCount === 4 ? "Review setup" : "Continue setup"}</s-button></Link>
-          <a href={data.ordersUrl} target="_top" rel="noreferrer"><s-button variant="secondary">Open Shopify Orders</s-button></a>
-        </div>
-      </div>
-    </s-section>
-
-    <s-section heading="App status">
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-        <div className="giftora-dashboard-stat" style={cardStyle}>
-          <p style={eyebrowStyle}>Storefront activation</p>
-          <s-badge tone={data.config.enabled && data.syncedAt ? "success" : "warning"}>{data.config.enabled && data.syncedAt ? "Enabled and synced" : data.config.enabled ? "Enabled · sync pending" : "Disabled"}</s-badge>
-          <p style={mutedStyle}>{data.syncedAt ? `Last synced ${new Date(data.syncedAt).toLocaleString()}` : "Save your settings to publish them to the storefront."}</p>
-        </div>
-        <div className="giftora-dashboard-stat" style={cardStyle}>
-          <p style={eyebrowStyle}>Setup progress</p>
-          <p style={{ margin: "4px 0", color: "#48264F", font: "500 28px Georgia, serif" }}>{completeCount} <span style={{ color: "#827783", font: "14px system-ui" }}>/ 4 steps</span></p>
-          <p style={mutedStyle}>Complete the existing setup checklist to prepare your builder.</p>
-        </div>
-        <div className="giftora-dashboard-stat" style={cardStyle}>
-          <p style={eyebrowStyle}>Active gift boxes</p>
-          <p style={{ margin: "4px 0", color: "#48264F", font: "500 28px Georgia, serif" }}>{data.activeBoxCount}</p>
-          <p style={mutedStyle}>Active sizes from your saved configuration.</p>
-        </div>
-        <div className="giftora-dashboard-stat" style={cardStyle}>
-          <p style={eyebrowStyle}>Current subscription</p>
-          <s-badge tone={data.planStatus.plan === "unknown" ? "warning" : "success"}>{data.planStatus.plan === "unknown" ? "Plan unverified" : `${data.planStatus.plan[0].toUpperCase()}${data.planStatus.plan.slice(1)}`}</s-badge>
-          <p style={mutedStyle}>{data.planStatus.configured ? data.planStatus.plan === "unknown" ? "Check the plan connection in Plans & Pricing." : "Subscription status verified with Shopify." : "Shopify App Pricing is not connected in this deployment."}</p>
-          <Link to="/app/plans">Manage plan</Link>
-        </div>
-      </div>
-    </s-section>
-
-    <s-section heading="Setup checklist">
-      <div style={{ display: "grid", gap: 8 }}>
-        {setupRoutes.map((step, index) => <div key={step.id} style={{ ...cardStyle, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 30, height: 30, borderRadius: "50%", background: data.checks[step.id] ? "#e6f1e9" : "#f1eaf5", color: data.checks[step.id] ? "#356347" : "#684477", fontSize: 13, fontWeight: 650 }}>{data.checks[step.id] ? "✓" : index + 1}</span>
-            <div><strong style={{ color: "#29252D" }}>{step.label}</strong><div style={mutedStyle}>{data.checks[step.id] ? "Complete" : "Needs attention"}</div></div>
+  return <s-page heading="Giftora dashboard" inlineSize="large">
+    <div className="giftora-dashboard">
+      <section className="giftora-dashboard-hero">
+        <div className="giftora-dashboard-hero-copy">
+          <p className="giftora-dashboard-overline">Your gifting studio</p>
+          <h1>Make every order <em>a memorable gift.</em></h1>
+          <p className="giftora-dashboard-intro">Create a thoughtful gifting experience for {data.shopLabel}, from the first pick to the final ribbon.</p>
+          <div className="giftora-dashboard-actions">
+            <Link to={nextSetupStep.href}><s-button variant="primary">{completeCount === 4 ? "Review setup" : "Continue setup"}</s-button></Link>
+            <a href={data.ordersUrl} target="_top" rel="noreferrer"><s-button variant="secondary">Open Shopify Orders</s-button></a>
           </div>
-          <Link to={step.href}><s-button variant="secondary">{data.checks[step.id] ? "Review" : "Set up"}</s-button></Link>
-        </div>)}
-      </div>
-    </s-section>
+        </div>
+        <div className="giftora-gift-art" aria-hidden="true"><span className="giftora-gift-spark giftora-gift-spark-one">✦</span><span className="giftora-gift-spark giftora-gift-spark-two">✧</span><div className="giftora-gift-box"><i></i><b></b></div><span className="giftora-gift-tag">with love</span></div>
+      </section>
 
-    <s-section heading="Quick actions">
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-        <Link to="/app/box-sizes"><s-button variant="secondary">Manage gift boxes</s-button></Link>
-        <Link to="/app/storefront"><s-button variant="secondary">Open Design Studio</s-button></Link>
-        <Link to="/app/general"><s-button variant="secondary">Edit settings</s-button></Link>
-      </div>
-    </s-section>
+      <section className="giftora-dashboard-section" aria-labelledby="giftora-overview-title">
+        <div className="giftora-dashboard-section-heading"><div><p className="giftora-dashboard-overline">At a glance</p><h2 id="giftora-overview-title">Store overview</h2></div><span className="giftora-live-indicator">Live store data</span></div>
+        <div className="giftora-dashboard-stats">
+          <div className="giftora-dashboard-stat giftora-dashboard-stat-activation">
+            <p className="giftora-dashboard-stat-label">Storefront activation</p>
+            <s-badge tone={data.config.enabled && data.syncedAt ? "success" : "warning"}>{data.config.enabled && data.syncedAt ? "Enabled and synced" : data.config.enabled ? "Enabled · sync pending" : "Disabled"}</s-badge>
+            <p className="giftora-dashboard-stat-note">{data.syncedAt ? `Last synced ${new Date(data.syncedAt).toLocaleString()}` : "Save your settings to publish them to the storefront."}</p>
+          </div>
+          <div className="giftora-dashboard-stat">
+            <p className="giftora-dashboard-stat-label">Setup progress</p>
+            <p className="giftora-dashboard-stat-value">{completeCount}<span>/ 4 steps</span></p>
+            <div className="giftora-progress-track" role="progressbar" aria-label="Setup progress" aria-valuemin={0} aria-valuemax={4} aria-valuenow={completeCount}><span style={{ width: `${completeCount * 25}%` }} /></div>
+            <p className="giftora-dashboard-stat-note">Complete your setup checklist to prepare your builder.</p>
+          </div>
+          <div className="giftora-dashboard-stat">
+            <p className="giftora-dashboard-stat-label">Active gift boxes</p>
+            <p className="giftora-dashboard-stat-value">{data.activeBoxCount}<span>sizes</span></p>
+            <p className="giftora-dashboard-stat-note">Available from your saved configuration.</p>
+          </div>
+          <div className="giftora-dashboard-stat">
+            <p className="giftora-dashboard-stat-label">Current subscription</p>
+            <s-badge tone={data.planStatus.plan === "unknown" ? "warning" : "success"}>{data.planStatus.plan === "unknown" ? "Plan unverified" : `${data.planStatus.plan[0].toUpperCase()}${data.planStatus.plan.slice(1)}`}</s-badge>
+            <p className="giftora-dashboard-stat-note">{data.planStatus.configured ? data.planStatus.plan === "unknown" ? "Check the plan connection in Plans & Pricing." : "Subscription status verified with Shopify." : "Shopify App Pricing is not connected in this deployment."}</p>
+            <Link to="/app/plans">Manage plan</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="giftora-dashboard-section giftora-dashboard-checklist" aria-labelledby="giftora-checklist-title">
+        <div className="giftora-dashboard-section-heading"><div><p className="giftora-dashboard-overline">Make it yours</p><h2 id="giftora-checklist-title">Your setup checklist</h2></div><span className="giftora-checklist-count">{completeCount} of 4 complete</span></div>
+        <div className="giftora-checklist-rows">
+          {setupRoutes.map((step, index) => <div key={step.id} className={`giftora-checklist-row${data.checks[step.id] ? " is-complete" : ""}`}>
+            <span aria-hidden="true" className="giftora-checklist-number">{data.checks[step.id] ? "✓" : String(index + 1).padStart(2, "0")}</span>
+            <div className="giftora-checklist-copy"><strong>{step.label}</strong><span>{data.checks[step.id] ? "Ready to go" : "A quick step to personalize your gift builder"}</span></div>
+            <Link to={step.href}><s-button variant="secondary">{data.checks[step.id] ? "Review" : "Set up"}</s-button></Link>
+          </div>)}
+        </div>
+      </section>
+
+      <section className="giftora-dashboard-quick-actions" aria-label="Quick actions">
+        <span>Keep shaping your gifting experience</span>
+        <div><Link to="/app/box-sizes">Manage gift boxes</Link><Link to="/app/storefront">Open Design Studio</Link><Link to="/app/general">Edit settings</Link></div>
+      </section>
+    </div>
   </s-page>;
 }
-
-const cardStyle = { padding: 16, border: "1px solid #e6ddea", borderRadius: 14, background: "#FCFAFC", boxShadow: "0 4px 18px #39233f0d" } as const;
-const eyebrowStyle = { margin: "0 0 10px", color: "#684477", fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase" } as const;
-const mutedStyle = { margin: "8px 0 0", color: "#766D7B", fontSize: 13, lineHeight: 1.45 } as const;
