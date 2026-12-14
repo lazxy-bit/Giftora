@@ -1,0 +1,73 @@
+:root {
+  --giftora-plum: #48264f;
+  --giftora-purple: #684477;
+  --giftora-lavender: #b99acb;
+  --giftora-lavender-soft: #f1eaf5;
+  --giftora-blush: #e8b9d2;
+  --giftora-paper: #fcfafc;
+  --giftora-ink: #29252d;
+  --giftora-muted: #786f7d;
+  --giftora-border: #e7ddeb;
+  --giftora-shadow: 0 28px 80px rgb(56 34 65 / 10%);
+}
+
+.giftora-login, .giftora-login * { box-sizing: border-box; }
+.giftora-login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(430px, .96fr);
+  padding: clamp(14px, 2.2vw, 30px);
+  gap: clamp(20px, 3vw, 42px);
+  overflow: hidden;
+  color: var(--giftora-ink);
+  background: radial-gradient(ellipse at 10% 0%, #fff 0, transparent 38%), linear-gradient(135deg, #f7f2f9 0%, var(--giftora-lavender-soft) 52%, #eee4f3 100%);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.giftora-login-story { position: relative; display: flex; flex-direction: column; min-height: calc(100vh - 2 * clamp(14px, 2.2vw, 30px)); padding: clamp(18px, 4vw, 58px); border: 1px solid rgb(255 255 255 / 75%); border-radius: 28px; background: linear-gradient(146deg, rgb(255 255 255 / 70%), rgb(241 234 245 / 54%)); }
+.giftora-wordmark { display: inline-flex; align-items: center; gap: 12px; width: fit-content; color: var(--giftora-plum); text-decoration: none; }
+.giftora-wordmark > span:last-child { display: grid; gap: 2px; }
+.giftora-wordmark strong { font: 600 26px/1 Georgia, "Times New Roman", serif; letter-spacing: -.04em; }
+.giftora-wordmark small { color: #9478a3; font-size: 9px; font-weight: 650; letter-spacing: .2em; }
+.giftora-mark { position: relative; display: inline-grid; place-items: center; width: 38px; height: 38px; border: 1px solid #d9c8e2; border-radius: 13px 13px 13px 4px; background: linear-gradient(145deg, #fff, #f1eaf5); box-shadow: 0 5px 14px #48264f12; transform: rotate(-4deg); }
+.giftora-mark::before, .giftora-mark::after { position: absolute; top: 7px; width: 11px; height: 8px; border: 1.5px solid var(--giftora-purple); border-radius: 9px 9px 2px 9px; content: ""; }
+.giftora-mark::before { left: 8px; transform: rotate(25deg); }
+.giftora-mark::after { right: 8px; transform: scaleX(-1) rotate(25deg); }
+.giftora-mark > span { width: 18px; height: 15px; margin-top: 7px; border-radius: 2px 2px 4px 4px; background: linear-gradient(90deg, var(--giftora-purple) 0 43%, #d6b67e 43% 58%, var(--giftora-purple) 58%); }
+.giftora-login-copy { max-width: 630px; margin: clamp(34px, 6vh, 70px) 0 0; z-index: 1; }
+.giftora-kicker { margin: 0 0 12px; color: var(--giftora-purple); font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.giftora-login-copy h1 { margin: 0; color: var(--giftora-plum); font: 500 clamp(38px, 5vw, 64px)/1.05 Georgia, "Times New Roman", serif; letter-spacing: -.045em; }
+.giftora-login-copy h1 em { color: var(--giftora-purple); font-weight: 500; }
+.giftora-login-intro { max-width: 475px; margin: 20px 0 0; color: #746b78; font-size: 15px; line-height: 1.75; }
+.giftora-hero-art { position: relative; flex: 1 1 250px; min-height: 250px; max-height: 380px; margin: 16px 0 12px; overflow: hidden; border-radius: 24px; background: radial-gradient(ellipse at 75% 22%, #fff 0, #f9f5fc 28%, transparent 61%), linear-gradient(136deg, #e6d9ee, #f7f1f8 60%, #e8daee); }
+.giftora-hero-art::before { position: absolute; inset: 0; background: radial-gradient(ellipse at 18% 88%, #b99acb55, transparent 52%), linear-gradient(112deg, transparent 52%, rgb(255 255 255 / 48%) 52.3%, transparent 53%); content: ""; }
+.giftora-art-halo { position: absolute; width: 260px; height: 260px; top: 7%; right: 13%; border: 1px solid rgb(255 255 255 / 70%); border-radius: 50%; box-shadow: 0 0 0 22px rgb(255 255 255 / 18%), 0 0 0 48px rgb(255 255 255 / 12%); }
+.giftora-gift-shadow { position: absolute; width: 300px; height: 45px; left: 50%; bottom: 19%; border-radius: 50%; background: #48264f32; filter: blur(18px); transform: translateX(-50%); }
+.giftora-gift-box { position: absolute; left: 50%; bottom: 25%; width: clamp(160px, 22vw, 252px); height: clamp(118px, 16vw, 184px); border: 1px solid #57345f; border-radius: 8px 8px 15px 15px; background: linear-gradient(105deg, #43214b, #684477 55%, #512b5d); box-shadow: inset 10px 0 22px #ffffff0d, inset -14px 0 22px #29142b44, 0 27px 40px #48264f35; }
+.giftora-box-lid { position: absolute; width: 112%; height: 27%; left: -6%; top: -12%; border: 1px solid #8a6a97; border-radius: 8px; background: linear-gradient(100deg, #694777, #8b6c98 48%, #603d6d); box-shadow: 0 8px 13px #35203a40; }
+.giftora-box-ribbon { position: absolute; z-index: 1; left: 43%; top: -12%; width: 17%; height: 112%; background: linear-gradient(90deg, #b89150, #f3d99e 48%, #bd9653); box-shadow: 0 1px 6px #2c173333; }
+.giftora-box-knot { position: absolute; z-index: 2; width: 70px; height: 42px; left: 50%; top: -27%; border: 6px solid #d9b976; border-radius: 70% 18% 70% 18%; transform: translateX(-50%) rotate(-8deg); filter: drop-shadow(0 3px 2px #321b3b55); }
+.giftora-box-knot::after { position: absolute; content: ""; width: 50px; height: 36px; left: 24px; top: -5px; border: 6px solid #e4c582; border-radius: 20% 70% 18% 70%; transform: rotate(14deg); }
+.giftora-gift-tag { position: absolute; z-index: 3; bottom: 15%; left: 22%; padding: 12px 15px; border: 1px solid #e9deed; border-radius: 3px; background: #fcfafc; color: #886b93; box-shadow: 0 8px 16px #43224b22; font: italic 17px Georgia, serif; transform: rotate(-9deg); }
+.giftora-art-spark { position: absolute; color: #b49155; font-size: 28px; }.giftora-art-spark--one { top: 17%; left: 20%; }.giftora-art-spark--two { top: 34%; right: 15%; font-size: 21px; }
+.giftora-art-caption { position: absolute; right: 20px; bottom: 15px; left: 20px; display: flex; justify-content: space-between; color: #806f88; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+.giftora-login-benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 8px; }
+.giftora-login-benefits > div { display: flex; align-items: flex-start; gap: 10px; }.giftora-benefit-icon { display: grid; flex: 0 0 31px; place-items: center; width: 31px; height: 31px; border-radius: 10px; background: #fff8; color: var(--giftora-purple); font-size: 17px; }
+.giftora-login-benefits p { display: grid; gap: 4px; margin: 0; }.giftora-login-benefits strong { color: #493b4e; font-size: 11px; font-weight: 700; }.giftora-login-benefits small { color: #7e7481; font-size: 10px; line-height: 1.45; }
+.giftora-login-panel { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: calc(100vh - 2 * clamp(14px, 2.2vw, 30px)); padding: clamp(12px, 3vw, 42px); }
+.giftora-login-card { width: min(100%, 465px); padding: clamp(30px, 4vw, 52px); border: 1px solid #fff; border-radius: 26px; background: rgb(255 255 255 / 90%); box-shadow: var(--giftora-shadow); text-align: center; backdrop-filter: blur(16px); }
+.giftora-login-emblem { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 24px; border: 1px solid #eee4f2; border-radius: 22px 22px 22px 7px; background: linear-gradient(145deg, #fff, var(--giftora-lavender-soft)); }.giftora-login-emblem .giftora-mark { transform: scale(.86) rotate(-4deg); }
+.giftora-login-card > .giftora-kicker { margin-bottom: 8px; }.giftora-login-card h2 { margin: 0; color: var(--giftora-plum); font: 500 clamp(30px, 3vw, 38px)/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.03em; text-transform: capitalize; }
+.giftora-login-card-copy { margin: 11px 0 32px; color: var(--giftora-muted); font-size: 14px; line-height: 1.6; }
+.giftora-login-form { text-align: left; }.giftora-login-form label { display: block; margin: 0 0 9px; color: #45364a; font-size: 12px; font-weight: 700; letter-spacing: .025em; }
+.giftora-shop-field { display: flex; align-items: center; min-height: 56px; padding: 0 16px; border: 1px solid #e1d7e5; border-radius: 13px; background: #fff; transition: border-color .18s, box-shadow .18s; }
+.giftora-shop-field:focus-within { border-color: var(--giftora-purple); box-shadow: 0 0 0 4px #68447718; }.giftora-shop-field.has-error { border-color: #b54859; }
+.giftora-shop-icon { margin-right: 11px; color: #9b8ea0; font-size: 20px; line-height: 1; }.giftora-shop-field input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--giftora-ink); font: 14px Inter, sans-serif; }.giftora-shop-field input::placeholder { color: #aaa0ad; }
+.giftora-login-help { margin: 9px 0 0; color: #897e8e; font-size: 11px; line-height: 1.5; }.giftora-login-error { margin: 8px 0 0; color: #a12f48; font-size: 12px; }
+.giftora-login-submit { display: flex; justify-content: center; align-items: center; gap: 10px; width: 100%; min-height: 54px; margin-top: 23px; border: 0; border-radius: 13px; background: linear-gradient(110deg, var(--giftora-purple), #855b98); box-shadow: 0 10px 22px #6844772d; color: #fff; cursor: pointer; font: 650 14px Inter, sans-serif; transition: transform .18s, box-shadow .18s, filter .18s; }.giftora-login-submit:hover { box-shadow: 0 13px 26px #68447738; filter: saturate(1.08); transform: translateY(-1px); }.giftora-login-submit:focus-visible { outline: 3px solid #b99acb; outline-offset: 3px; }
+.giftora-login-divider { display: flex; align-items: center; gap: 13px; margin: 27px 0 18px; color: #9d93a1; font-size: 9px; font-weight: 700; letter-spacing: .15em; }.giftora-login-divider::before, .giftora-login-divider::after { height: 1px; flex: 1; background: #eee8f0; content: ""; }
+.giftora-login-security { margin: 0; color: #756b79; font-size: 11px; }.giftora-login-security span { margin-right: 5px; color: #ac8951; }.giftora-login-support { margin: 28px 0 0; color: #817785; font-size: 12px; }.giftora-login-support a { color: var(--giftora-purple); font-weight: 650; text-decoration: none; }.giftora-login-support a:hover { text-decoration: underline; }
+.giftora-login-footer { display: flex; width: min(100%, 465px); justify-content: space-between; gap: 12px; margin-top: 20px; color: #8b808f; font-size: 10px; }
+@media (max-width: 960px) { .giftora-login { grid-template-columns: minmax(0, 1fr) minmax(370px, .9fr); gap: 12px; }.giftora-login-story { padding: 28px; }.giftora-login-benefits { grid-template-columns: 1fr; gap: 9px; }.giftora-login-benefits small { font-size: 10px; } }
+@media (max-width: 720px) { .giftora-login { grid-template-columns: 1fr; padding: 10px; gap: 10px; overflow: visible; }.giftora-login-story { min-height: auto; padding: 22px; border-radius: 21px; }.giftora-login-copy { margin-top: 32px; }.giftora-login-copy h1 { font-size: clamp(36px, 10vw, 52px); }.giftora-login-intro { margin-top: 14px; font-size: 13px; }.giftora-hero-art { flex-basis: 230px; min-height: 230px; max-height: 270px; margin: 22px 0 12px; }.giftora-gift-box { width: 190px; height: 135px; }.giftora-login-benefits { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }.giftora-login-benefits > div { display: grid; gap: 7px; }.giftora-login-benefits strong { font-size: 10px; }.giftora-login-benefits small { font-size: 9px; }.giftora-login-panel { min-height: auto; padding: 8px 5px 18px; }.giftora-login-card { padding: 30px 24px; border-radius: 22px; }.giftora-login-footer { padding: 0 5px; } }
+@media (max-width: 420px) { .giftora-login-benefits { grid-template-columns: 1fr; }.giftora-login-benefits > div { display: flex; }.giftora-login-benefits small { font-size: 10px; }.giftora-login-footer { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }

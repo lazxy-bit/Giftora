@@ -25,7 +25,13 @@ export default function App() {
         <a href="/app/general">Settings</a>
         <a href="/app/plans">Plans &amp; Pricing</a>
       </NavMenu>
-      <Outlet />
+      <div className="giftora-app-shell">
+        <header className="giftora-app-header">
+          <a href="/app" className="giftora-app-brand"><span className="giftora-app-brandmark" aria-hidden="true">g</span><span><strong>Giftora</strong><small>GIFT BOX BUILDER</small></span></a>
+          <span className="giftora-app-header-note">Thoughtfully made for every occasion</span>
+        </header>
+        <Outlet />
+      </div>
     </AppProvider>
   );
 }

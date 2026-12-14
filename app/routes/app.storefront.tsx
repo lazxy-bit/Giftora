@@ -95,7 +95,7 @@ export default function StorefrontPublishPage() {
     <s-section heading="Design Studio">
       <s-paragraph>Choose a starting template, tune the visual details, and preview the same builder on desktop and mobile.</s-paragraph>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12 }}>
-        {giftoraTemplates.map(template => <button key={template.id} type="button" aria-pressed={studio.templateId === template.id} onClick={() => selectTemplate(template.id)} style={{ padding: 16, border: `1px solid ${studio.templateId === template.id ? config.accentColor : "#e8e0e5"}`, borderRadius: 14, background: studio.templateId === template.id ? "#f7f2f5" : "#fffdfb", color: "#332432", textAlign: "left", cursor: "pointer", boxShadow: studio.templateId === template.id ? `0 0 0 2px ${config.accentColor}22` : "0 3px 12px #30263208" }}>
+        {giftoraTemplates.map(template => <button key={template.id} type="button" aria-pressed={studio.templateId === template.id} onClick={() => selectTemplate(template.id)} style={{ padding: 16, border: `1px solid ${studio.templateId === template.id ? config.accentColor : "#e6ddea"}`, borderRadius: 14, background: studio.templateId === template.id ? "#F1EAF5" : "#FCFAFC", color: "#29252D", textAlign: "left", cursor: "pointer", boxShadow: studio.templateId === template.id ? `0 0 0 2px ${config.accentColor}22` : "0 4px 16px #39233f0d" }}>
           <span style={{ display: "block", height: 5, marginBottom: 12, borderRadius: 8, background: template.color }} />
           <strong>{template.name}</strong>
           <span style={{ display: "block", marginTop: 6, color: "#706671", fontSize: 13, lineHeight: 1.4 }}>{template.description}</span>
@@ -148,22 +148,22 @@ export default function StorefrontPublishPage() {
 
     <s-section heading="Live preview">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
-        <div><strong>{selectedTemplate.name}</strong><div style={{ color: "#706671", fontSize: 13 }}>Preview updates as you edit. {mobile ? "Mobile layout" : "Desktop layout"}</div></div>
+        <div><strong>{selectedTemplate.name}</strong><div style={{ color: "#766D7B", fontSize: 13 }}>Preview updates as you edit. {mobile ? "Mobile layout" : "Desktop layout"}</div></div>
         <div style={{ display: "flex", gap: 8 }}><s-button variant={viewport === "desktop" ? "primary" : "secondary"} onClick={() => setViewport("desktop")}>Desktop</s-button><s-button variant={viewport === "mobile" ? "primary" : "secondary"} onClick={() => setViewport("mobile")}>Mobile</s-button></div>
       </div>
-      <div style={{ display: "flex", justifyContent: "center", padding: 16, borderRadius: 16, background: "#eee9ed" }}>
-        <div style={{ width: mobile ? "min(360px,100%)" : "100%", maxWidth: 760, border: "1px solid #e6dfe4", borderRadius: 16, overflow: "hidden", background: "#fffdfb", color: "#302632", fontFamily: previewStyle, boxShadow: "0 8px 28px #30263212" }}>
+      <div style={{ display: "flex", justifyContent: "center", padding: 16, borderRadius: 16, background: "#F1EAF5" }}>
+            <div style={{ width: mobile ? "min(360px,100%)" : "100%", maxWidth: 760, border: "1px solid #e6ddea", borderRadius: 18, overflow: "hidden", background: "#FCFAFC", color: "#29252D", fontFamily: previewStyle, boxShadow: "0 10px 30px #39233f13" }}>
           {studio.bannerImageUrl && <img src={studio.bannerImageUrl} alt="Gift builder banner" style={{ display: "block", width: "100%", maxHeight: 180, objectFit: "cover" }} />}
           <div style={{ padding: mobile ? 16 : 24 }}>
             {studio.artworkImageUrl && <img src={studio.artworkImageUrl} alt="Gift box artwork" style={{ width: 72, height: 72, objectFit: "contain", float: "right" }} />}
-            <h2 style={{ margin: "0 0 8px", fontSize: mobile ? 24 : 30, color: "#332432" }}>{config.widgetHeading}</h2>
-            <p style={{ margin: "0 0 18px", color: "#706671" }}>{config.widgetDescription || config.storefrontDescription}</p>
+            <h2 style={{ margin: "0 0 8px", fontSize: mobile ? 24 : 30, color: "#48264F" }}>{config.widgetHeading}</h2>
+            <p style={{ margin: "0 0 18px", color: "#766D7B" }}>{config.widgetDescription || config.storefrontDescription}</p>
             <div style={{ display: "grid", gridTemplateColumns: mobile ? "1fr" : "repeat(2,minmax(0,1fr))", gap: 10 }}>
-              {activeBoxes.map(box => <div key={box.key} style={{ border: `${studio.productCardStyle === "framed" ? 2 : 1}px solid ${studio.productCardStyle === "minimal" ? "#e8e0e5" : config.accentColor}`, borderRadius: studio.productCardStyle === "soft" ? 14 : 4, padding: 12, background: "#fff" }}><strong>{box.name}</strong><div style={{ color: "#706671", fontSize: 13 }}>{box.capacity} items</div><b style={{ color: config.accentColor }}>{box.price}</b></div>)}
+              {activeBoxes.map(box => <div key={box.key} style={{ border: `${studio.productCardStyle === "framed" ? 2 : 1}px solid ${studio.productCardStyle === "minimal" ? "#e6ddea" : config.accentColor}`, borderRadius: studio.productCardStyle === "soft" ? 14 : 4, padding: 12, background: "#fff" }}><strong>{box.name}</strong><div style={{ color: "#766D7B", fontSize: 13 }}>{box.capacity} items</div><b style={{ color: config.accentColor }}>{box.price}</b></div>)}
             </div>
             {previewProducts.length ? <div style={{ display: "grid", gridTemplateColumns: mobile ? "1fr 1fr" : "repeat(2,minmax(0,1fr))", gap: 10, marginTop: 16 }}>
-              {previewProducts.map(product => <div key={product.id} style={{ overflow: "hidden", border: `${studio.productCardStyle === "framed" ? 2 : 1}px solid #e8e0e5`, borderRadius: studio.productCardStyle === "soft" ? 14 : 4, background: "#fff" }}>{product.imageUrl && <img src={product.imageUrl} alt={product.imageAlt} style={{ width: "100%", height: 90, objectFit: "cover" }} />}<div style={{ padding: 10, fontSize: 13 }}>{product.title}</div></div>)}
-            </div> : data.productsError ? <p role="status">Product preview could not be loaded. <button type="button" onClick={() => revalidator.revalidate()}>Retry</button></p> : <p style={{ color: "#706671" }}>Select eligible products to include product cards in your preview.</p>}
+              {previewProducts.map(product => <div key={product.id} style={{ overflow: "hidden", border: `${studio.productCardStyle === "framed" ? 2 : 1}px solid #e6ddea`, borderRadius: studio.productCardStyle === "soft" ? 14 : 4, background: "#fff" }}>{product.imageUrl && <img src={product.imageUrl} alt={product.imageAlt} style={{ width: "100%", height: 90, objectFit: "cover" }} />}<div style={{ padding: 10, fontSize: 13 }}>{product.title}</div></div>)}
+            </div> : data.productsError ? <p role="status">Product preview could not be loaded. <button type="button" onClick={() => revalidator.revalidate()}>Retry</button></p> : <p style={{ color: "#766D7B" }}>Select eligible products to include product cards in your preview.</p>}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "16px 0" }}>{config.designs.map(design => <span key={design.id} title={design.name} aria-label={design.name} style={{ width: 28, height: 28, borderRadius: "50%", background: design.color, border: "1px solid #0002" }} />)}</div>
             <button type="button" style={{ marginTop: 4, padding: "12px 20px", border: studio.buttonStyle === "outline" ? `1px solid ${config.accentColor}` : 0, borderRadius: buttonRadius, background: studio.buttonStyle === "outline" ? "transparent" : config.accentColor, color: studio.buttonStyle === "outline" ? config.accentColor : "white", font: "inherit", cursor: "pointer" }}>{config.launchLabel}</button>
           </div>

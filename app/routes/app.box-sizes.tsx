@@ -175,7 +175,7 @@ export default function BoxSizesPage() {
     {fetcher.data && <s-banner tone={fetcher.data.ok ? "success" : "critical"}>{fetcher.data.message}</s-banner>}
     <s-button variant="primary" disabled={busy} loading={busy} onClick={() => submit()}>Save box sizes</s-button>
 
-    {editing && <dialog open aria-labelledby="box-form-heading" style={{ position: "fixed", inset: "50% auto auto 50%", transform: "translate(-50%,-50%)", width: "min(600px,95vw)", border: "1px solid #ddd", borderRadius: 12, padding: 24, boxShadow: "0 12px 60px #0003" }}>
+    {editing && <dialog open aria-labelledby="box-form-heading" style={{ position: "fixed", inset: "50% auto auto 50%", transform: "translate(-50%,-50%)", width: "min(600px,95vw)", border: "1px solid #e6ddea", borderRadius: 18, padding: 24, boxShadow: "0 18px 70px #39233f30" }}>
       <h2 id="box-form-heading">{editing.key ? "Edit box size" : "Add box size"}</h2>
       <s-stack gap="base">
         <s-text-field label="Box name" value={editing.draft.name} required maxLength={40} onInput={event => { const value = event.currentTarget.value; setEditing(current => current && ({ ...current, draft: { ...current.draft, name: value } })); }} />
@@ -188,18 +188,18 @@ export default function BoxSizesPage() {
       <div style={{ display: "flex", justifyContent: "end", gap: 8, marginTop: 20 }}><s-button onClick={() => setEditing(null)}>Cancel</s-button><s-button variant="primary" disabled={!editing.draft.name.trim() || config.boxes.length >= 20 && !editing.key} onClick={saveBox}>Save box</s-button></div>
     </dialog>}
 
-    {deleteTarget && <dialog open aria-labelledby="delete-box-heading" style={{ position: "fixed", inset: "50% auto auto 50%", transform: "translate(-50%,-50%)", width: "min(480px,95vw)", border: "1px solid #ddd", borderRadius: 12, padding: 24, boxShadow: "0 12px 60px #0003" }}>
+    {deleteTarget && <dialog open aria-labelledby="delete-box-heading" style={{ position: "fixed", inset: "50% auto auto 50%", transform: "translate(-50%,-50%)", width: "min(480px,95vw)", border: "1px solid #e6ddea", borderRadius: 18, padding: 24, boxShadow: "0 18px 70px #39233f30" }}>
       <h2 id="delete-box-heading">Delete {deleteTarget.name}?</h2>
       <p>This removes the size from Giftora and the storefront. Its Shopify variant stays in the product so past orders and your catalog history remain intact.</p>
       <div style={{ display: "flex", justifyContent: "end", gap: 8 }}><s-button onClick={() => setDeleteTarget(null)}>Cancel</s-button><s-button tone="critical" onClick={() => { setConfig(current => ({ ...current, boxes: current.boxes.filter(box => box.key !== deleteTarget.key), eligibleProducts: current.eligibleProducts.map(product => ({ ...product, allowedBoxKeys: product.allowedBoxKeys.filter(key => key !== deleteTarget.key) })) })); setDeleteTarget(null); }}>Delete size</s-button></div>
     </dialog>}
 
-    {previewTarget && <dialog open aria-labelledby="box-preview-heading" style={{ position: "fixed", inset: "50% auto auto 50%", transform: "translate(-50%,-50%)", width: "min(560px,95vw)", maxHeight: "90vh", overflow: "auto", border: "1px solid #e8e0e5", borderRadius: 18, padding: 24, background: "#fffdfb", color: "#332432", boxShadow: "0 18px 70px #24151e38" }}>
+    {previewTarget && <dialog open aria-labelledby="box-preview-heading" style={{ position: "fixed", inset: "50% auto auto 50%", transform: "translate(-50%,-50%)", width: "min(560px,95vw)", maxHeight: "90vh", overflow: "auto", border: "1px solid #e6ddea", borderRadius: 18, padding: 24, background: "#FCFAFC", color: "#29252D", boxShadow: "0 18px 70px #39233f30" }}>
       <h2 id="box-preview-heading" style={{ marginTop: 0, font: "500 28px Georgia,serif" }}>{previewTarget.name} preview</h2>
-      {previewTarget.imageUrl ? <img src={previewTarget.imageUrl} alt={`${previewTarget.name} gift box`} style={{ width: "100%", maxHeight: 260, objectFit: "cover", borderRadius: 12 }} /> : <div style={{ display: "grid", placeItems: "center", height: 190, borderRadius: 12, background: "#f5eff3" }}><div aria-hidden="true" style={{ width: 140, height: 90, borderRadius: "10px 10px 14px 14px", background: "#80627a", boxShadow: "0 12px 24px #30263220" }} /></div>}
+      {previewTarget.imageUrl ? <img src={previewTarget.imageUrl} alt={`${previewTarget.name} gift box`} style={{ width: "100%", maxHeight: 260, objectFit: "cover", borderRadius: 12 }} /> : <div style={{ display: "grid", placeItems: "center", height: 190, borderRadius: 12, background: "#F1EAF5" }}><div aria-hidden="true" style={{ width: 140, height: 90, borderRadius: "10px 10px 14px 14px", background: "#684477", boxShadow: "0 12px 24px #39233f20" }} /></div>}
       <p>{previewTarget.description || "A gift box ready to be filled with thoughtful finds."}</p>
       <s-badge tone={previewTarget.active ? "success" : "warning"}>{previewTarget.active ? "Available to shoppers" : "Hidden from shoppers"}</s-badge>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, margin: "16px 0", padding: 14, borderRadius: 12, background: "#f7f3f5" }}><span>Holds up to {previewTarget.capacity} items</span><strong>{new Intl.NumberFormat(undefined, { style: "currency", currency: data.currency }).format(previewTarget.price)}</strong></div>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, margin: "16px 0", padding: 14, borderRadius: 12, background: "#F1EAF5" }}><span>Holds up to {previewTarget.capacity} items</span><strong>{new Intl.NumberFormat(undefined, { style: "currency", currency: data.currency }).format(previewTarget.price)}</strong></div>
       <h3>Eligible products</h3>
       {config.eligibleProducts.filter(product => product.allowedBoxKeys.includes(previewTarget.key)).length ? <ul>{config.eligibleProducts.filter(product => product.allowedBoxKeys.includes(previewTarget.key)).map(product => <li key={product.id}>{product.title} · up to {product.maxQuantity} per box</li>)}</ul> : <s-paragraph>No eligible products are assigned to this size yet.</s-paragraph>}
       <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 20 }}><Link to="/app/products"><s-button variant="secondary">Manage product restrictions</s-button></Link><s-button variant="primary" onClick={() => setPreviewTarget(null)}>Close preview</s-button></div>

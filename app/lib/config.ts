@@ -23,12 +23,12 @@ export type GiftoraStudio = {
 };
 
 export const giftoraTemplates: { id: GiftoraTemplateId; name: string; description: string; color: string; typography: GiftoraStudio["typography"]; productCardStyle: GiftoraStudio["productCardStyle"]; buttonStyle: GiftoraStudio["buttonStyle"] }[] = [
-  { id: "classic", name: "Classic", description: "Warm aubergine, refined serif type, and soft cards.", color: "#713B61", typography: "serif", productCardStyle: "soft", buttonStyle: "solid" },
+  { id: "classic", name: "Classic", description: "Warm aubergine, refined serif type, and soft cards.", color: "#684477", typography: "serif", productCardStyle: "soft", buttonStyle: "solid" },
   { id: "minimal", name: "Minimal", description: "Quiet neutrals, clean sans serif type, and simple lines.", color: "#594D55", typography: "sans", productCardStyle: "minimal", buttonStyle: "outline" },
   { id: "birthday", name: "Birthday", description: "A cheerful mauve palette for celebrating someone special.", color: "#A44F70", typography: "serif", productCardStyle: "soft", buttonStyle: "pill" },
   { id: "elegant-gold", name: "Elegant Gold", description: "Muted champagne accents with a polished, formal feel.", color: "#80683F", typography: "serif", productCardStyle: "framed", buttonStyle: "solid" },
   { id: "wedding", name: "Wedding", description: "Soft mauve and warm ivory for wedding gifting.", color: "#8B687A", typography: "serif", productCardStyle: "minimal", buttonStyle: "outline" },
-  { id: "diwali", name: "Diwali Festive", description: "Deep plum with a festive champagne accent.", color: "#713B61", typography: "serif", productCardStyle: "framed", buttonStyle: "solid" },
+  { id: "diwali", name: "Diwali Festive", description: "Deep plum with a festive champagne accent.", color: "#684477", typography: "serif", productCardStyle: "framed", buttonStyle: "solid" },
   { id: "christmas", name: "Christmas & New Year", description: "A rich seasonal palette for year-end celebrations.", color: "#6C3F50", typography: "serif", productCardStyle: "framed", buttonStyle: "solid" },
   { id: "valentines", name: "Valentine's Day", description: "Romantic muted rose with a refined finish.", color: "#97546B", typography: "serif", productCardStyle: "soft", buttonStyle: "pill" },
   { id: "holi", name: "Holi", description: "A lively seasonal accent balanced with ivory and plum.", color: "#865273", typography: "sans", productCardStyle: "soft", buttonStyle: "pill" },
@@ -83,7 +83,7 @@ export const defaults: GiftoraConfig = {
   widgetDescription: "Choose your box size, select your favourite products and create a gift box that's uniquely yours.",
   launchLabel: "Create Your Box",
   buttonLabel: "Add gift to cart",
-  accentColor: "#713B61",
+  accentColor: "#684477",
   giftBoxProductId: "",
   boxes: [
     { key: "small", name: "Small", capacity: 3, price: 499, variantId: "", active: true, imageUrl: "", description: "" },

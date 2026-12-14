@@ -1,5 +1,6 @@
 import { Link, useLoaderData, type LoaderFunctionArgs } from "react-router";
 import { getSettings } from "../lib/settings.server";
+import { getPlanStatus } from "../lib/plan-access.server";
 import { authenticate } from "../shopify.server";
 
 const setupRoutes = [
@@ -10,8 +11,9 @@ const setupRoutes = [
 ] as const;
 
 export async function loader({ request }: LoaderFunctionArgs) {
-  const { session } = await authenticate.admin(request);
+  const { session, admin } = await authenticate.admin(request);
   const settings = await getSettings(session.shop);
+  const planStatus = await getPlanStatus(admin, session.shop);
   const { config } = settings;
   const activeBoxes = config.boxes.filter(box => box.active);
   const checks = {
@@ -28,6 +30,7 @@ export async function loader({ request }: LoaderFunctionArgs) {
     shopLabel,
     config,
     checks,
+    planStatus,
     syncedAt: settings.syncedAt,
     activeBoxCount: activeBoxes.length,
     ordersUrl: `https://admin.shopify.com/store/${storeSlug}/orders`,
@@ -41,10 +44,10 @@ export default function Dashboard() {
 
   return <s-page heading="Giftora dashboard">
     <s-section>
-      <div style={{ padding: "24px clamp(20px, 4vw, 40px)", borderRadius: 18, background: "#f5eff3", border: "1px solid #e8dce5" }}>
-        <p style={{ margin: "0 0 8px", color: "#71596b", fontSize: 13, letterSpacing: ".12em", textTransform: "uppercase" }}>A thoughtful way to give</p>
-        <h1 style={{ margin: "0 0 10px", color: "#332432", font: "500 clamp(28px, 4vw, 40px)/1.15 Georgia, serif" }}>Welcome to Giftora</h1>
-        <p style={{ margin: 0, color: "#665965" }}>Your gifting experience for {data.shopLabel}.</p>
+      <div style={{ padding: "24px clamp(20px, 4vw, 40px)", borderRadius: 18, background: "#F1EAF5", border: "1px solid #e6ddea" }}>
+        <p style={{ margin: "0 0 8px", color: "#684477", fontSize: 13, letterSpacing: ".12em", textTransform: "uppercase" }}>A thoughtful way to give</p>
+        <h1 style={{ margin: "0 0 10px", color: "#48264F", font: "500 clamp(28px, 4vw, 40px)/1.15 Georgia, serif" }}>Welcome to Giftora</h1>
+        <p style={{ margin: 0, color: "#766D7B" }}>Your gifting experience for {data.shopLabel}.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 20 }}>
           <Link to={nextSetupStep.href}><s-button variant="primary">{completeCount === 4 ? "Review setup" : "Continue setup"}</s-button></Link>
           <a href={data.ordersUrl} target="_top" rel="noreferrer"><s-button variant="secondary">Open Shopify Orders</s-button></a>
@@ -61,18 +64,19 @@ export default function Dashboard() {
         </div>
         <div style={cardStyle}>
           <p style={eyebrowStyle}>Setup progress</p>
-          <p style={{ margin: "4px 0", color: "#332432", font: "500 28px Georgia, serif" }}>{completeCount} <span style={{ color: "#827783", font: "14px system-ui" }}>/ 4 steps</span></p>
+          <p style={{ margin: "4px 0", color: "#48264F", font: "500 28px Georgia, serif" }}>{completeCount} <span style={{ color: "#827783", font: "14px system-ui" }}>/ 4 steps</span></p>
           <p style={mutedStyle}>Complete the existing setup checklist to prepare your builder.</p>
         </div>
         <div style={cardStyle}>
           <p style={eyebrowStyle}>Active gift boxes</p>
-          <p style={{ margin: "4px 0", color: "#332432", font: "500 28px Georgia, serif" }}>{data.activeBoxCount}</p>
+          <p style={{ margin: "4px 0", color: "#48264F", font: "500 28px Georgia, serif" }}>{data.activeBoxCount}</p>
           <p style={mutedStyle}>Active sizes from your saved configuration.</p>
         </div>
         <div style={cardStyle}>
           <p style={eyebrowStyle}>Current subscription</p>
-          <s-badge tone="info">Billing not connected</s-badge>
-          <p style={mutedStyle}>No paid plan is recorded in this app yet.</p>
+          <s-badge tone={data.planStatus.plan === "unknown" ? "warning" : "success"}>{data.planStatus.plan === "unknown" ? "Plan unverified" : `${data.planStatus.plan[0].toUpperCase()}${data.planStatus.plan.slice(1)}`}</s-badge>
+          <p style={mutedStyle}>{data.planStatus.configured ? data.planStatus.plan === "unknown" ? "Check the plan connection in Plans & Pricing." : "Subscription status verified with Shopify." : "Shopify App Pricing is not connected in this deployment."}</p>
+          <Link to="/app/plans">Manage plan</Link>
         </div>
       </div>
     </s-section>
@@ -81,8 +85,8 @@ export default function Dashboard() {
       <div style={{ display: "grid", gap: 8 }}>
         {setupRoutes.map((step, index) => <div key={step.id} style={{ ...cardStyle, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 30, height: 30, borderRadius: "50%", background: data.checks[step.id] ? "#e6f1e9" : "#f1edf0", color: data.checks[step.id] ? "#356347" : "#71596b", fontSize: 13, fontWeight: 650 }}>{data.checks[step.id] ? "✓" : index + 1}</span>
-            <div><strong style={{ color: "#332432" }}>{step.label}</strong><div style={mutedStyle}>{data.checks[step.id] ? "Complete" : "Needs attention"}</div></div>
+            <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 30, height: 30, borderRadius: "50%", background: data.checks[step.id] ? "#e6f1e9" : "#f1eaf5", color: data.checks[step.id] ? "#356347" : "#684477", fontSize: 13, fontWeight: 650 }}>{data.checks[step.id] ? "✓" : index + 1}</span>
+            <div><strong style={{ color: "#29252D" }}>{step.label}</strong><div style={mutedStyle}>{data.checks[step.id] ? "Complete" : "Needs attention"}</div></div>
           </div>
           <Link to={step.href}><s-button variant="secondary">{data.checks[step.id] ? "Review" : "Set up"}</s-button></Link>
         </div>)}
@@ -99,6 +103,6 @@ export default function Dashboard() {
   </s-page>;
 }
 
-const cardStyle = { padding: 16, border: "1px solid #e8e0e5", borderRadius: 14, background: "#fffdfb", boxShadow: "0 3px 12px #30263208" } as const;
-const eyebrowStyle = { margin: "0 0 10px", color: "#71596b", fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase" } as const;
-const mutedStyle = { margin: "8px 0 0", color: "#706671", fontSize: 13, lineHeight: 1.45 } as const;
+const cardStyle = { padding: 16, border: "1px solid #e6ddea", borderRadius: 14, background: "#FCFAFC", boxShadow: "0 4px 18px #39233f0d" } as const;
+const eyebrowStyle = { margin: "0 0 10px", color: "#684477", fontSize: 12, letterSpacing: ".08em", textTransform: "uppercase" } as const;
+const mutedStyle = { margin: "8px 0 0", color: "#766D7B", fontSize: 13, lineHeight: 1.45 } as const;

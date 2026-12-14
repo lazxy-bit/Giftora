@@ -48,4 +48,17 @@
 .giftora-builder--bottom-left{right:auto!important;left:20px}.giftora-builder[data-giftora-floating="true"] .giftora-launch{width:100%;box-shadow:0 10px 32px #24151e35}.giftora-builder[data-giftora-floating="true"] .giftora-panel{z-index:1001}
 .giftora-choice,.giftora-design,.giftora-launch,.giftora-next,.giftora-back{transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease}
 @media(max-width:600px){.giftora-builder[data-giftora-floating="true"]{right:12px;bottom:12px;width:min(280px,calc(100vw - 24px))}.giftora-builder--bottom-left{right:auto!important;left:12px}}
+.giftora-builder,.giftora-setup-note{--giftora-accent:#684477;border-color:#e6ddea;background:#fcfafc;color:#29252d;box-shadow:0 10px 34px #39233f12}
+.giftora-panel{border-color:#e6ddea;border-radius:24px;background:#fcfafc;color:#29252d;box-shadow:0 28px 90px #291d2d50}
+.giftora-panel::backdrop{background:#291d2de0;backdrop-filter:blur(5px)}
+.giftora-heading,.giftora-step-title{color:#48264f;letter-spacing:-.025em}
+.giftora-subheading,.giftora-box-description,.giftora-product-limit,.giftora-empty,.giftora-loading{color:#766d7b}
+.giftora-steps{border-color:#e6ddea}.giftora-steps span{background:#f1eaf5;color:#66556e}.giftora-steps span.is-current{background:linear-gradient(110deg,#684477,#805c8e);box-shadow:0 5px 12px #68447728;color:#fff}.giftora-steps span.is-complete{background:#eee6f2;color:#684477}
+.giftora-choice,.giftora-design{border-color:#e3d9e8;border-radius:16px;background:#fff;box-shadow:0 4px 15px #39233f08}.giftora-choice:hover,.giftora-design:hover{transform:translateY(-2px);box-shadow:0 10px 24px #39233f12}.giftora-choice.is-selected,.giftora-design.is-selected{border-color:var(--giftora-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--giftora-accent) 14%,transparent),0 8px 20px #39233f0c}
+.giftora-choice strong,.giftora-live-summary h4{color:#48264f}.giftora-choice .giftora-price,.giftora-product-price,.giftora-total{color:var(--giftora-accent)}
+.giftora-live-summary,.giftora-product-card{border-color:#e6ddea;border-radius:16px;background:#fff;box-shadow:0 7px 20px #39233f0b}.giftora-selected-item{border-color:#eee8f1}
+.giftora-variant,.giftora-input,.giftora-message-input{border-color:#ded4e3;border-radius:10px;background:#fff;color:#29252d}.giftora-builder button:focus-visible,.giftora-builder input:focus-visible,.giftora-builder textarea:focus-visible,.giftora-builder select:focus-visible{outline-color:#b99acb;box-shadow:0 0 0 3px #b99acb30}
+.giftora-launch,.giftora-next,.giftora-add-product{background:linear-gradient(110deg,#684477,#805c8e);box-shadow:0 8px 18px #68447722}.giftora-launch:hover,.giftora-next:not(:disabled):hover,.giftora-add-product:not(:disabled):hover{filter:saturate(1.08);transform:translateY(-1px);box-shadow:0 12px 24px #68447730}.giftora-back{border-color:#ded4e3;color:#48264f}.giftora-close,.giftora-remove{color:#684477}
+.giftora-review dt{color:#48264f}.giftora-studio-banner img{border-radius:15px}
+@media(max-width:600px){.giftora-panel{border-radius:19px}.giftora-builder,.giftora-setup-note{background:#fcfafc}}
 @media(prefers-reduced-motion:reduce){.giftora-choice,.giftora-design,.giftora-launch,.giftora-next,.giftora-back{transition:none}}

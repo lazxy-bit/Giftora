@@ -82,7 +82,7 @@ export function GiftoraSetupFrame({
           const current = page.id === section;
           const complete = page.id !== section && isSectionValid(config, page.id);
           const accessible = pages.slice(0, pageIndex).every(prior => isSectionValid(config, prior.id)) && (pageIndex <= index || !dirty);
-          const linkStyle = { display: "block", padding: "12px 14px", border: `1px solid ${current ? config.accentColor : "#d8d8d8"}`, borderRadius: 10, color: "inherit", textDecoration: "none", background: current ? `${config.accentColor}12` : "transparent" } as const;
+          const linkStyle = { display: "block", padding: "12px 14px", border: `1px solid ${current ? config.accentColor : "#e6ddea"}`, borderRadius: 10, color: "inherit", textDecoration: "none", background: current ? `${config.accentColor}12` : "transparent" } as const;
           return accessible ? <Link key={page.id} to={`${page.path}${search}`} aria-current={current ? "step" : undefined} style={linkStyle}>
             <strong>{pageIndex + 1}. {page.label}</strong>
             <div style={{ fontSize: 12, opacity: 0.75 }}>{current ? "Current step" : complete ? "Complete" : pageIndex < index ? "Needs attention" : "Not complete"}</div>

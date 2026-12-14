@@ -1,0 +1,54 @@
+:root {
+  --giftora-plum: #48264f;
+  --giftora-purple: #684477;
+  --giftora-lavender: #b99acb;
+  --giftora-lavender-soft: #f1eaf5;
+  --giftora-blush: #e8b9d2;
+  --giftora-paper: #fcfafc;
+  --giftora-ink: #29252d;
+  --giftora-muted: #766d7b;
+  --giftora-border: #e6ddea;
+  --giftora-shadow: 0 8px 26px rgb(57 35 63 / 7%);
+}
+
+html { min-width: 320px; background: var(--giftora-paper); }
+body { min-width: 320px; margin: 0; color: var(--giftora-ink); background: var(--giftora-paper); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input, select, textarea { font: inherit; }
+a { color: var(--giftora-purple); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgb(104 68 119 / 34%); outline-offset: 2px; }
+
+.giftora-app-shell { min-height: 100vh; padding: 0 clamp(12px, 3vw, 36px) 40px; background: radial-gradient(ellipse at 90% 0, rgb(241 234 245 / 58%), transparent 35%), var(--giftora-paper); }
+.giftora-app-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1240px; margin: 0 auto; padding: 20px 8px 16px; border-bottom: 1px solid var(--giftora-border); }
+.giftora-app-brand { display: inline-flex; align-items: center; gap: 11px; color: var(--giftora-plum); text-decoration: none; }
+.giftora-app-brand > span:last-child { display: grid; gap: 2px; }
+.giftora-app-brand strong { font: 600 23px/1 Georgia, "Times New Roman", serif; letter-spacing: -.04em; }
+.giftora-app-brand small { color: #8b7692; font-size: 8px; font-weight: 700; letter-spacing: .18em; }
+.giftora-app-brandmark { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #dfd1e7; border-radius: 12px 12px 12px 4px; background: linear-gradient(140deg, #fff, var(--giftora-lavender-soft)); box-shadow: 0 4px 12px #48264f12; color: var(--giftora-purple); font: italic 700 22px Georgia, serif; transform: rotate(-4deg); }
+.giftora-app-header-note { color: #887e8d; font-size: 12px; }
+
+s-page { display: block; width: min(100%, 1240px); margin: 0 auto; padding: clamp(18px, 3vw, 34px) 8px 20px; color: var(--giftora-ink); font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+s-section { display: block; margin: 0 0 16px; padding: clamp(16px, 2vw, 23px); border: 1px solid var(--giftora-border); border-radius: 18px; background: rgb(255 255 255 / 91%); box-shadow: var(--giftora-shadow); }
+s-section > s-section { margin-top: 12px; background: #fff; box-shadow: none; }
+s-section > :first-child { margin-top: 0; }
+s-section > :last-child { margin-bottom: 0; }
+s-page p { line-height: 1.6; }
+s-page h1, s-page h2, s-page h3, s-page h4 { color: var(--giftora-plum); }
+s-text-field, s-number-field, s-color-field, s-checkbox, s-select, s-switch { display: block; margin-block: 10px; }
+s-button { border-radius: 11px; }
+s-banner { display: block; margin-block: 12px; }
+s-badge { vertical-align: middle; }
+
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 44px; border-color: #ded4e3; border-radius: 10px; background: #fff; color: var(--giftora-ink); }
+input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus { border-color: var(--giftora-purple); box-shadow: 0 0 0 3px rgb(104 68 119 / 13%); outline: 0; }
+button:not(s-button) { border-radius: 10px; }
+dialog { color: var(--giftora-ink); background: var(--giftora-paper); }
+dialog::backdrop { background: rgb(41 29 45 / 45%); backdrop-filter: blur(3px); }
+
+@media (max-width: 720px) {
+  .giftora-app-shell { padding-inline: 10px; }
+  .giftora-app-header { padding: 15px 5px 12px; }
+  .giftora-app-header-note { display: none; }
+  s-page { padding: 16px 2px 20px; }
+  s-section { padding: 15px; border-radius: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }

@@ -54,6 +54,6 @@ export default function PlansPage() {
   </s-page>;
 }
 
-const cardStyle = { border: "1px solid #e8e0e5", borderRadius: 14, padding: 20, background: "#fffdfb", color: "#332432" };
+const cardStyle = { border: "1px solid #e6ddea", borderRadius: 16, padding: 20, background: "#FCFAFC", color: "#29252D", boxShadow: "0 6px 22px #39233f0b" };
 const titleStyle = { display: "flex", flexWrap: "wrap" as const, justifyContent: "space-between", gap: 10, font: "500 22px Georgia,serif", marginTop: 0 };
-const priceStyle = { font: "500 15px system-ui,sans-serif", color: "#65545f" };
+const priceStyle = { font: "500 15px system-ui,sans-serif", color: "#684477" };
