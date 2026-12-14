@@ -20,8 +20,8 @@ export function GiftoraLogin({ shopError, action }: GiftoraLoginProps) {
       <div className="giftora-hero-art" role="img" aria-label="An aubergine gift box tied with a champagne ribbon, arranged on soft lavender silk">
         <div className="giftora-art-halo" />
         <div className="giftora-gift-shadow" />
-        <div className="giftora-gift-box"><span className="giftora-box-ribbon" /><span className="giftora-box-knot" /><span className="giftora-box-lid" /></div>
-        <div className="giftora-gift-tag">with love</div>
+        <div className="giftora-login-gift-box"><span className="giftora-box-ribbon" /><span className="giftora-box-knot" /><span className="giftora-box-lid" /></div>
+        <div className="giftora-login-gift-tag">with love</div>
         <span className="giftora-art-spark giftora-art-spark--one">✦</span><span className="giftora-art-spark giftora-art-spark--two">✧</span>
         <div className="giftora-art-caption"><span>01 / 03</span><span>Made for meaningful moments</span></div>
       </div>
