@@ -22,20 +22,20 @@ export default function PlansPage() {
 
     <s-section heading="Available Giftora features">
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }}>
-        <article style={cardStyle}>
+        <article className="giftora-plan-card" style={cardStyle}>
           <h3 style={titleStyle}>Free <span style={priceStyle}>$0/month</span></h3>
           <p>Three box sizes with preset capacities and prices, eligible product selection, and the Classic, Minimal, and Birthday themes.</p>
           <p><s-badge tone={verifiedPlan === "free" ? "success" : "neutral"}>{verifiedPlan === "free" ? "Current plan" : "Free plan"}</s-badge></p>
         </article>
 
-        <article style={cardStyle}>
+        <article className="giftora-plan-card" style={cardStyle}>
           <h3 style={titleStyle}>Growth <span style={priceStyle}>Proposed $49/month</span></h3>
           <p>Features already supported by Giftora: up to 20 box sizes, editable box prices and capacities, all 10 existing themes, and the available Design Studio controls.</p>
           <p>Savings badges, paid add-ons, and a second pricing mode are not implemented and are not included here.</p>
           {status.planSelectionUrl && status.configured ? <a href={status.planSelectionUrl} target="_top" rel="noreferrer">See Shopify's published plan options</a> : <s-badge tone="warning">Not available until published in Shopify</s-badge>}
         </article>
 
-        <article style={cardStyle}>
+        <article className="giftora-plan-card" style={cardStyle}>
           <h3 style={titleStyle}>Pro <span style={priceStyle}>Proposed $99/month</span></h3>
           <p>Pro-only features from the proposal are not available yet. Giftora currently supports up to 20 box sizes, no custom font upload, and no branding-removal setting.</p>
           <s-badge tone="warning">Not offered</s-badge>

@@ -77,18 +77,18 @@ export function GiftoraSetupFrame({
   return <s-page heading="Giftora setup">
     <s-section heading="Gift Box Builder setup">
       <s-paragraph>Configure, save and publish your gift builder in four steps. Each page saves independently; unfinished edits stay in this browser while you move between pages.</s-paragraph>
-      <nav aria-label="Giftora setup progress" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 8, margin: "12px 0" }}>
+      <nav aria-label="Giftora setup progress" className="giftora-setup-progress">
         {pages.map((page, pageIndex) => {
           const current = page.id === section;
           const complete = page.id !== section && isSectionValid(config, page.id);
           const accessible = pages.slice(0, pageIndex).every(prior => isSectionValid(config, prior.id)) && (pageIndex <= index || !dirty);
-          const linkStyle = { display: "block", padding: "12px 14px", border: `1px solid ${current ? config.accentColor : "#e6ddea"}`, borderRadius: 10, color: "inherit", textDecoration: "none", background: current ? `${config.accentColor}12` : "transparent" } as const;
-          return accessible ? <Link key={page.id} to={`${page.path}${search}`} aria-current={current ? "step" : undefined} style={linkStyle}>
-            <strong>{pageIndex + 1}. {page.label}</strong>
-            <div style={{ fontSize: 12, opacity: 0.75 }}>{current ? "Current step" : complete ? "Complete" : pageIndex < index ? "Needs attention" : "Not complete"}</div>
-          </Link> : <div key={page.id} aria-disabled="true" style={{ ...linkStyle, opacity: 0.5, cursor: "not-allowed" }}>
-            <strong>{pageIndex + 1}. {page.label}</strong>
-            <div style={{ fontSize: 12, opacity: 0.75 }}>Complete earlier steps to unlock</div>
+          const className = `giftora-setup-step${current ? " is-current" : ""}${complete ? " is-complete" : ""}`;
+          return accessible ? <Link key={page.id} to={`${page.path}${search}`} aria-current={current ? "step" : undefined} className={className}>
+            <span className="giftora-setup-step-number">{pageIndex + 1}</span>
+            <span className="giftora-setup-step-copy"><strong>{page.label}</strong><small>{current ? "Current step" : complete ? "Complete" : pageIndex < index ? "Needs attention" : "Not complete"}</small></span>
+          </Link> : <div key={page.id} aria-disabled="true" className={`${className} is-disabled`}>
+            <span className="giftora-setup-step-number">{pageIndex + 1}</span>
+            <span className="giftora-setup-step-copy"><strong>{page.label}</strong><small>Complete earlier steps to unlock</small></span>
           </div>;
         })}
       </nav>

@@ -130,7 +130,7 @@ export default function BoxSizesPage() {
         {config.boxes.map(box => {
           const variant = selectedProduct?.variants.nodes.find(item => item.id.split("/").pop() === box.variantId);
           const allowedProducts = config.eligibleProducts.filter(product => product.allowedBoxKeys.includes(box.key));
-          return <s-section key={box.key} heading={box.name}>
+          return <div key={box.key} className="giftora-box-admin-card"><s-section heading={box.name}>
             <s-stack gap="base">
               {box.imageUrl && <s-image src={box.imageUrl} alt={box.name} aspectRatio="16/9" objectFit="cover" />}
               <s-paragraph>{box.capacity} items · {new Intl.NumberFormat(undefined, { style: "currency", currency: data.currency }).format(box.price)} · {box.active ? "Enabled" : "Disabled"}</s-paragraph>
@@ -144,7 +144,7 @@ export default function BoxSizesPage() {
                 <s-button disabled={config.boxes.length <= 1} tone="critical" onClick={() => setDeleteTarget(box)}>Delete</s-button>
               </div>
             </s-stack>
-          </s-section>;
+          </s-section></div>;
         })}
         <s-button variant="primary" disabled={config.boxes.length >= 20} onClick={() => setEditing({ key: null, draft: { ...blankBox } })}>Add box size</s-button>
       </s-stack>

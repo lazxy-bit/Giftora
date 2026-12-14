@@ -93,14 +93,14 @@ export default function ProductsRestrictionsPage() {
     <s-section heading="Products & restrictions">
       <s-paragraph>Search the live Shopify catalog. Only selected, available products appear in the customer builder. You can set a per-product limit and choose which active box sizes allow it.</s-paragraph>
       <s-paragraph>Current active boxes allow up to {maxCapacity} items each. The builder enforces each size’s capacity and each product’s selected quantity limit.</s-paragraph>
-      <form onSubmit={searchProducts} style={{ display: "flex", gap: 8, alignItems: "end", marginBottom: 16 }}>
+      <form className="giftora-product-search" onSubmit={searchProducts} style={{ display: "flex", gap: 8, alignItems: "end", marginBottom: 16 }}>
         <label style={{ flex: 1 }}>Search Shopify products<input aria-label="Search Shopify products" value={search} onChange={event => setSearch(event.currentTarget.value)} placeholder="Search by product title" style={{ display: "block", width: "100%", minHeight: 40 }} /></label>
         <s-button type="submit">Search</s-button>
       </form>
-      {data.productsError ? <s-banner tone="warning">Shopify products could not be loaded. Your saved eligibility settings are safe. <s-button onClick={() => revalidator.revalidate()}>Retry</s-button></s-banner> : data.products.length ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(270px,1fr))", gap: 12 }}>
+      {data.productsError ? <s-banner tone="warning">Shopify products could not be loaded. Your saved eligibility settings are safe. <s-button onClick={() => revalidator.revalidate()}>Retry</s-button></s-banner> : data.products.length ? <div className="giftora-product-grid-admin" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(270px,1fr))", gap: 12 }}>
         {data.products.map(product => {
           const selection = selected.get(product.id);
-          return <s-section key={product.id}>
+          return <div key={product.id} className="giftora-product-admin-card"><s-section>
             <s-stack gap="base">
               {product.imageUrl && <s-image src={product.imageUrl} alt={product.imageAlt} aspectRatio="4/3" objectFit="cover" />}
               <s-heading>{product.title}</s-heading>
@@ -113,7 +113,7 @@ export default function ProductsRestrictionsPage() {
                 </s-choice-list>
               </>}
             </s-stack>
-          </s-section>;
+          </s-section></div>;
         })}
       </div> : <s-banner tone="info">{data.search ? "No Shopify products matched this search." : "No products available yet."}</s-banner>}
     </s-section>

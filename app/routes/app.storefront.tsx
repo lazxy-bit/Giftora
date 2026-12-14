@@ -95,7 +95,7 @@ export default function StorefrontPublishPage() {
     <s-section heading="Design Studio">
       <s-paragraph>Choose a starting template, tune the visual details, and preview the same builder on desktop and mobile.</s-paragraph>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12 }}>
-        {giftoraTemplates.map(template => <button key={template.id} type="button" aria-pressed={studio.templateId === template.id} onClick={() => selectTemplate(template.id)} style={{ padding: 16, border: `1px solid ${studio.templateId === template.id ? config.accentColor : "#e6ddea"}`, borderRadius: 14, background: studio.templateId === template.id ? "#F1EAF5" : "#FCFAFC", color: "#29252D", textAlign: "left", cursor: "pointer", boxShadow: studio.templateId === template.id ? `0 0 0 2px ${config.accentColor}22` : "0 4px 16px #39233f0d" }}>
+        {giftoraTemplates.map(template => <button className="giftora-template-choice" key={template.id} type="button" aria-pressed={studio.templateId === template.id} onClick={() => selectTemplate(template.id)} style={{ padding: 16, border: `1px solid ${studio.templateId === template.id ? config.accentColor : "#e6ddea"}`, borderRadius: 14, background: studio.templateId === template.id ? "#F1EAF5" : "#FCFAFC", color: "#29252D", textAlign: "left", cursor: "pointer", boxShadow: studio.templateId === template.id ? `0 0 0 2px ${config.accentColor}22` : "0 4px 16px #39233f0d" }}>
           <span style={{ display: "block", height: 5, marginBottom: 12, borderRadius: 8, background: template.color }} />
           <strong>{template.name}</strong>
           <span style={{ display: "block", marginTop: 6, color: "#706671", fontSize: 13, lineHeight: 1.4 }}>{template.description}</span>
@@ -175,7 +175,7 @@ export default function StorefrontPublishPage() {
       <s-banner tone={data.syncedAt ? "success" : "warning"}>
         {data.syncedAt ? `Giftora settings last synced at ${new Date(data.syncedAt).toLocaleString()}.` : "Giftora settings have not been synced to the storefront yet."}
       </s-banner>
-      <s-paragraph>Save &amp; Publish syncs these settings to the existing app installation metafield. Theme rendering for the new template controls will be completed with the storefront widget phase.</s-paragraph>
+      <s-paragraph>Save &amp; Publish syncs these theme settings to the app installation. The existing storefront widget reads the published design, template and display controls.</s-paragraph>
       {publishReady ? <s-banner tone="success">Setup checks passed: the builder is enabled, active boxes are linked, product limits can fill each box, and designs are configured.</s-banner> : <s-banner tone="warning">Finish box and product setup before publishing the gift builder.</s-banner>}
       <s-ordered-list>
         <s-list-item>Open Online Store → Themes → Customize.</s-list-item>

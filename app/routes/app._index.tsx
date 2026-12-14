@@ -44,7 +44,7 @@ export default function Dashboard() {
 
   return <s-page heading="Giftora dashboard">
     <s-section>
-      <div style={{ padding: "24px clamp(20px, 4vw, 40px)", borderRadius: 18, background: "#F1EAF5", border: "1px solid #e6ddea" }}>
+      <div className="giftora-dashboard-hero" style={{ padding: "24px clamp(20px, 4vw, 40px)", borderRadius: 18, background: "#F1EAF5", border: "1px solid #e6ddea" }}>
         <p style={{ margin: "0 0 8px", color: "#684477", fontSize: 13, letterSpacing: ".12em", textTransform: "uppercase" }}>A thoughtful way to give</p>
         <h1 style={{ margin: "0 0 10px", color: "#48264F", font: "500 clamp(28px, 4vw, 40px)/1.15 Georgia, serif" }}>Welcome to Giftora</h1>
         <p style={{ margin: 0, color: "#766D7B" }}>Your gifting experience for {data.shopLabel}.</p>
@@ -57,22 +57,22 @@ export default function Dashboard() {
 
     <s-section heading="App status">
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-        <div style={cardStyle}>
+        <div className="giftora-dashboard-stat" style={cardStyle}>
           <p style={eyebrowStyle}>Storefront activation</p>
           <s-badge tone={data.config.enabled && data.syncedAt ? "success" : "warning"}>{data.config.enabled && data.syncedAt ? "Enabled and synced" : data.config.enabled ? "Enabled · sync pending" : "Disabled"}</s-badge>
           <p style={mutedStyle}>{data.syncedAt ? `Last synced ${new Date(data.syncedAt).toLocaleString()}` : "Save your settings to publish them to the storefront."}</p>
         </div>
-        <div style={cardStyle}>
+        <div className="giftora-dashboard-stat" style={cardStyle}>
           <p style={eyebrowStyle}>Setup progress</p>
           <p style={{ margin: "4px 0", color: "#48264F", font: "500 28px Georgia, serif" }}>{completeCount} <span style={{ color: "#827783", font: "14px system-ui" }}>/ 4 steps</span></p>
           <p style={mutedStyle}>Complete the existing setup checklist to prepare your builder.</p>
         </div>
-        <div style={cardStyle}>
+        <div className="giftora-dashboard-stat" style={cardStyle}>
           <p style={eyebrowStyle}>Active gift boxes</p>
           <p style={{ margin: "4px 0", color: "#48264F", font: "500 28px Georgia, serif" }}>{data.activeBoxCount}</p>
           <p style={mutedStyle}>Active sizes from your saved configuration.</p>
         </div>
-        <div style={cardStyle}>
+        <div className="giftora-dashboard-stat" style={cardStyle}>
           <p style={eyebrowStyle}>Current subscription</p>
           <s-badge tone={data.planStatus.plan === "unknown" ? "warning" : "success"}>{data.planStatus.plan === "unknown" ? "Plan unverified" : `${data.planStatus.plan[0].toUpperCase()}${data.planStatus.plan.slice(1)}`}</s-badge>
           <p style={mutedStyle}>{data.planStatus.configured ? data.planStatus.plan === "unknown" ? "Check the plan connection in Plans & Pricing." : "Subscription status verified with Shopify." : "Shopify App Pricing is not connected in this deployment."}</p>

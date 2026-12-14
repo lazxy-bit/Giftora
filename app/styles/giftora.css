@@ -51,4 +51,38 @@ dialog::backdrop { background: rgb(41 29 45 / 45%); backdrop-filter: blur(3px); 
   s-page { padding: 16px 2px 20px; }
   s-section { padding: 15px; border-radius: 14px; }
 }
+.giftora-setup-progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 10px; margin: 16px 0; }
+.giftora-setup-step { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 13px 14px; border: 1px solid var(--giftora-border); border-radius: 14px; background: #fff; color: var(--giftora-ink); text-decoration: none; box-shadow: 0 3px 12px rgb(57 35 63 / 4%); transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.giftora-setup-step:hover { border-color: var(--giftora-lavender); box-shadow: 0 7px 18px rgb(57 35 63 / 8%); transform: translateY(-1px); }
+.giftora-setup-step[aria-current="step"] { border-color: var(--giftora-purple); background: linear-gradient(135deg, #f1eaf5, #fff); box-shadow: 0 0 0 2px rgb(104 68 119 / 9%); }
+.giftora-setup-step.is-complete .giftora-setup-step-number { background: #e7f1e9; color: #356347; }
+.giftora-setup-step.is-disabled { opacity: .52; cursor: not-allowed; }
+.giftora-setup-step-number { display: grid; flex: 0 0 34px; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--giftora-lavender-soft); color: var(--giftora-purple); font-size: 13px; font-weight: 700; }
+.giftora-setup-step-copy { display: grid; min-width: 0; gap: 3px; }
+.giftora-setup-step-copy strong { overflow: hidden; color: var(--giftora-plum); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.giftora-setup-step-copy small { color: var(--giftora-muted); font-size: 10px; }
+.giftora-dashboard-hero { position: relative; overflow: hidden; box-shadow: 0 12px 32px rgb(72 38 79 / 8%); }
+.giftora-dashboard-hero::after { position: absolute; top: -76px; right: -48px; width: 220px; height: 220px; border: 1px solid rgb(104 68 119 / 10%); border-radius: 50%; box-shadow: 0 0 0 24px rgb(255 255 255 / 24%), 0 0 0 50px rgb(255 255 255 / 16%); content: ""; pointer-events: none; }
+.giftora-dashboard-stat { transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.giftora-dashboard-stat:hover { border-color: #d8c6e1 !important; box-shadow: 0 9px 24px rgb(57 35 63 / 9%) !important; transform: translateY(-2px); }
+.giftora-plan-card { transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+.giftora-plan-card:hover { border-color: #d9c6e2 !important; box-shadow: 0 12px 28px rgb(57 35 63 / 10%) !important; transform: translateY(-2px); }
+.giftora-template-choice { transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease; }
+.giftora-template-choice:hover { transform: translateY(-2px); }
+.giftora-template-choice:focus-visible { outline: 3px solid rgb(104 68 119 / 34%); outline-offset: 3px; }
+.giftora-product-grid-admin { align-items: stretch; }
+.giftora-product-admin-card, .giftora-box-admin-card { min-width: 0; transition: transform .18s ease; }
+.giftora-product-admin-card:hover, .giftora-box-admin-card:hover { transform: translateY(-1px); }
+.giftora-product-admin-card:hover s-section, .giftora-box-admin-card:hover s-section { border-color: #d6c3e0; box-shadow: 0 9px 24px rgb(57 35 63 / 8%); }
+.giftora-product-admin-card s-image { overflow: hidden; border-radius: 13px; }
+.giftora-product-search label { color: var(--giftora-plum); font-size: 12px; font-weight: 650; }
+.giftora-product-search input { margin-top: 7px; padding: 0 12px; }
+.giftora-app-shell dialog { max-width: calc(100vw - 24px); }
+.giftora-app-shell dialog h2 { margin-top: 0; color: var(--giftora-plum); font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
+.giftora-app-shell dialog p { color: var(--giftora-muted); line-height: 1.6; }
+.giftora-app-shell dialog > div:last-child { flex-wrap: wrap; }
+.giftora-app-header { min-height: 72px; }
+.giftora-app-header-note { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--giftora-border); border-radius: 999px; background: rgb(255 255 255 / 75%); color: #786c80; font-size: 11px; }
+.giftora-app-header-note::before { width: 7px; height: 7px; border-radius: 50%; background: var(--giftora-lavender); content: ""; }
+@media (max-width: 720px) { .giftora-setup-progress { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }.giftora-setup-step { gap: 8px; padding: 11px 9px; }.giftora-setup-step-number { flex-basis: 30px; width: 30px; height: 30px; }.giftora-setup-step-copy strong { white-space: normal; }.giftora-dashboard-hero::after { top: -118px; right: -120px; }.giftora-product-search { display: grid !important; grid-template-columns: 1fr; align-items: stretch !important; }.giftora-product-search label { width: 100%; }.giftora-product-grid-admin { grid-template-columns: 1fr !important; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
