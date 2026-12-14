@@ -29,6 +29,7 @@ This project uses the official React Router Vercel preset and server-side render
 - `SHOPIFY_API_KEY`: the API key/client ID from the active `shopify.app.toml` Shopify app.
 - `SHOPIFY_API_SECRET`: that same app's secret from the Shopify Partner dashboard.
 - `SCOPES`: `write_products`.
+- For Shopify App Pricing, configure public plans in the Partner Dashboard first. Then set `SHOPIFY_PARTNER_ORG_ID`, `SHOPIFY_PARTNER_API_ACCESS_TOKEN` (Partner API client with Manage apps access), `SHOPIFY_APP_GID`, `SHOPIFY_APP_HANDLE`, `SHOPIFY_GROWTH_PLAN_HANDLE`, and `SHOPIFY_PRO_PLAN_HANDLE`. Keep these as server-side secrets/configuration; do not commit credentials.
 - `DATABASE_URL`: the rotated Prisma Postgres pooled URL.
 - `DIRECT_URL`: the rotated Prisma Postgres direct URL.
 
@@ -51,6 +52,12 @@ npm.cmd run dev
 Open Giftora in Shopify admin and configure the three box sizes, active status, capacity, fixed box prices, optional box images/descriptions, designs, eligible products and per-product quantity limits. Use **Create Gift Box product** to create an active product with one size variant per box, or select an existing **Gift Box** product and map its variants. Saving validates the settings, updates linked variant prices, stores the config in the existing `GiftoraSettings` JSON field, and syncs it to the app installation's `giftora.settings` metafield.
 
 The Gift Box product is the cart's purchasable container, while the Gift Builder app block is the storefront widget. Giftora tags the linked container product `gift-box`. Remove that product from any manually curated Featured collection. For automatic collections, add a condition that excludes products tagged `gift-box`. Keep the product active and published to the Online Store so `/cart/add.js` can add the selected box variant.
+
+## Plans and billing
+
+Giftora follows Shopify App Pricing for this public app. Configure and publish plans in the Partner Dashboard; this app does not create charges with the legacy Admin Billing API. The Plans & Pricing page links to Shopify's hosted plan-selection page and reads the current plan from the Partner API `activeSubscription` query. The configured Growth and Pro handles must match their published Shopify plan handles. The current Growth feature set is limited to capabilities already present in the app; savings badges, paid add-ons, a second pricing mode, unlimited sizes, custom fonts, and branding removal are not implemented and are not represented as available features. Pro remains unavailable until it has distinct implemented features.
+
+Until Partner API credentials and published plan handles are configured, plan status is shown as unverified and the plan-based write restrictions are not activated. Once connected, Free-plan writes are limited to three preset box capacities/prices and the three standard templates; paid plan checks use Shopify's active subscription state. Plan verification failures block plan-restricted changes rather than granting paid access.
 
 In **Online Store → Pages**, create a **Build a gift** page. In the Horizon theme editor, open that page template and add **Apps → Gift Builder**. Set the heading, subheading, launch button text, cart button text, and accent colour, then save. Shoppers open the modal, choose an active box, design, eligible products and quantities, review the live total, and add the box plus selected product variants as real Shopify cart lines. Shopify charges the current price for each variant.
 

@@ -1,34 +1,15 @@
 {% assign giftora_settings = app.metafields.giftora.settings.value %}
-{% if giftora_settings != blank %}
-  <div class="giftora-builder" data-giftora-builder
-    data-shop="{{ shop.permanent_domain | escape }}"
-    data-currency="{{ cart.currency.iso_code | escape }}"
-    data-root="{{ routes.root_url | escape }}"
-    data-json="{{ giftora_settings | json | escape }}"
-    data-heading="{{ block.settings.heading | escape }}"
-    data-subheading="{{ block.settings.subheading | escape }}"
-    data-button-text="{{ block.settings.button_text | escape }}"
-    style="--giftora-accent: {{ block.settings.accent }}"
-    {{ block.shopify_attributes }}>
-    <button type="button" class="giftora-launch">{{ block.settings.launch_text | escape }}</button>
-    <dialog class="giftora-panel" aria-label="{{ block.settings.heading | escape }}">
-      <h2 class="giftora-heading">{{ block.settings.heading | escape }}</h2>
-      <p class="giftora-subheading">{{ block.settings.subheading | escape }}</p>
-      <div class="giftora-wizard-status" role="status" aria-live="polite"></div>
-      <nav class="giftora-steps" aria-label="Gift builder steps"></nav>
-      <div class="giftora-step-content"></div>
-      <div class="giftora-nav">
-        <button type="button" class="giftora-back" hidden>Back</button>
-        <button type="button" class="giftora-next">Continue</button>
-      </div>
-      <button type="button" class="giftora-close">Close gift builder</button>
-    </dialog>
-    <script src="{{ 'giftora.js' | asset_url }}" defer></script>
-  </div>
+{% if giftora_settings != blank and giftora_settings.enabled != false %}
+  {% render 'giftora-builder', giftora_settings: giftora_settings, block_settings: block.settings, shop_domain: shop.permanent_domain, currency: cart.currency.iso_code, root_url: routes.root_url, block_attributes: block.shopify_attributes %}
 {% elsif request.design_mode %}
   <div class="giftora-setup-note" {{ block.shopify_attributes }}>
-    <strong>{{ 'gift_builder.setup_title' | t }}</strong>
-    <p>{{ 'gift_builder.setup_body' | t }}</p>
+    {% if giftora_settings != blank %}
+      <strong>Giftora is disabled</strong>
+      <p>Enable Gift Box Builder in Giftora General Settings to show it to shoppers.</p>
+    {% else %}
+      <strong>{{ 'gift_builder.setup_title' | t }}</strong>
+      <p>{{ 'gift_builder.setup_body' | t }}</p>
+    {% endif %}
   </div>
 {% endif %}
 {% schema %}
@@ -37,9 +18,10 @@
   "target": "content",
   "enabled_on": { "templates": ["*"] },
   "stylesheet": "giftora.css",
+  "javascript": "giftora.js",
   "settings": [
     { "type": "text", "id": "heading", "label": "t:blocks.gift_builder.settings.heading.label", "default": "Create Your Gift Box" },
-    { "type": "text", "id": "launch_text", "label": "Button label", "default": "Create Your Box" },
+    { "type": "text", "id": "launch_text", "label": "t:blocks.gift_builder.settings.launch_text.label", "default": "Create Your Box" },
     { "type": "text", "id": "subheading", "label": "t:blocks.gift_builder.settings.subheading.label", "default": "Choose your box size, select your favourite products and create a gift box that's uniquely yours." },
     { "type": "text", "id": "button_text", "label": "t:blocks.gift_builder.settings.button_text.label", "default": "Add gift to cart" },
     { "type": "color", "id": "accent", "label": "t:blocks.gift_builder.settings.accent.label", "default": "#713B61" }

@@ -36,3 +36,16 @@
 .giftora-builder button:focus-visible,.giftora-builder input:focus-visible,.giftora-builder textarea:focus-visible,.giftora-builder select:focus-visible{outline:3px solid #ba7b2b;outline-offset:3px}
 @media(max-width:600px){.giftora-builder,.giftora-setup-note{margin:18px 0;padding:20px 16px;border-radius:14px}.giftora-panel{width:calc(100% - 12px);max-height:96vh;padding:20px 16px;border-radius:14px}.giftora-review{grid-template-columns:1fr;gap:2px}.giftora-review dd{margin-bottom:10px}.giftora-product-image{height:120px}}
 @media(prefers-reduced-motion:reduce){.giftora-builder *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.giftora-config-required{margin:14px 0 0;padding:12px 14px;border:1px solid #ead8a6;border-radius:10px;background:#fff8e8;color:#654d1d;font-size:14px}
+.giftora-studio-banner:empty{display:none}.giftora-banner-image{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-bottom:20px}
+.giftora-builder[data-typography="sans"] .giftora-heading,.giftora-builder[data-typography="sans"] .giftora-step-title{font-family:Inter,system-ui,sans-serif}
+.giftora-builder[data-typography="serif"] .giftora-heading,.giftora-builder[data-typography="serif"] .giftora-step-title{font-family:Georgia,"Times New Roman",serif}
+.giftora-builder[data-card-style="framed"] .giftora-product-card{border:2px solid #d8cbd5;border-radius:6px}
+.giftora-builder[data-card-style="minimal"] .giftora-product-card{border-color:transparent;border-radius:4px;background:#faf8f9;box-shadow:none}
+.giftora-builder[data-button-style="outline"] .giftora-launch,.giftora-builder[data-button-style="outline"] .giftora-next{border:1px solid var(--giftora-accent);background:transparent;color:var(--giftora-accent)}
+.giftora-builder[data-button-style="pill"] .giftora-launch,.giftora-builder[data-button-style="pill"] .giftora-next{border-radius:999px}
+.giftora-builder[data-giftora-floating="true"]{position:fixed;z-index:1000;right:20px;bottom:20px;width:min(320px,calc(100vw - 32px));max-width:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.giftora-builder--bottom-left{right:auto!important;left:20px}.giftora-builder[data-giftora-floating="true"] .giftora-launch{width:100%;box-shadow:0 10px 32px #24151e35}.giftora-builder[data-giftora-floating="true"] .giftora-panel{z-index:1001}
+.giftora-choice,.giftora-design,.giftora-launch,.giftora-next,.giftora-back{transition:box-shadow .18s ease,border-color .18s ease,transform .18s ease}
+@media(max-width:600px){.giftora-builder[data-giftora-floating="true"]{right:12px;bottom:12px;width:min(280px,calc(100vw - 24px))}.giftora-builder--bottom-left{right:auto!important;left:12px}}
+@media(prefers-reduced-motion:reduce){.giftora-choice,.giftora-design,.giftora-launch,.giftora-next,.giftora-back{transition:none}}

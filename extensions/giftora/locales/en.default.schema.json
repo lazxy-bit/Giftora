@@ -2,6 +2,7 @@
   "blocks": {
     "gift_builder": {
       "name": "Gift Builder",
+      "embed_name": "Floating Gift Builder",
       "settings": {
         "heading": {
           "label": "Heading"
@@ -9,11 +10,21 @@
         "subheading": {
           "label": "Subheading"
         },
+        "launch_text": {
+          "label": "Launch button text"
+        },
         "button_text": {
           "label": "Add to cart button"
         },
         "accent": {
           "label": "Accent colour"
+        },
+        "position": {
+          "label": "Button position",
+          "options": {
+            "bottom_right": "Bottom right",
+            "bottom_left": "Bottom left"
+          }
         }
       }
     }

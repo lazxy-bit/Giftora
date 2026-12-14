@@ -1,0 +1,21 @@
+{% assign giftora_settings = app.metafields.giftora.settings.value %}
+{% if giftora_settings != blank and giftora_settings.enabled != false %}
+  {% render 'giftora-builder', giftora_settings: giftora_settings, block_settings: block.settings, shop_domain: shop.permanent_domain, currency: cart.currency.iso_code, root_url: routes.root_url, floating: true, position: block.settings.position %}
+{% elsif request.design_mode %}
+  <div class="giftora-setup-note">
+    <strong>{{ 'gift_builder.setup_title' | t }}</strong>
+    <p>{{ 'gift_builder.embed_setup_body' | t }}</p>
+  </div>
+{% endif %}
+{% schema %}
+{
+  "name": "t:blocks.gift_builder.embed_name",
+  "target": "body",
+  "stylesheet": "giftora.css",
+  "javascript": "giftora.js",
+  "settings": [
+    { "type": "text", "id": "launch_text", "label": "t:blocks.gift_builder.settings.launch_text.label", "default": "Build a gift" },
+    { "type": "select", "id": "position", "label": "t:blocks.gift_builder.settings.position.label", "options": [ { "value": "bottom-right", "label": "t:blocks.gift_builder.settings.position.options.bottom_right" }, { "value": "bottom-left", "label": "t:blocks.gift_builder.settings.position.options.bottom_left" } ], "default": "bottom-right" }
+  ]
+}
+{% endschema %}

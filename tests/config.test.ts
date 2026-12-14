@@ -5,7 +5,7 @@ import { defaults, parseConfig } from "../app/lib/config.ts";
 const valid = () => ({
   ...structuredClone(defaults),
   boxes: defaults.boxes.map((box, index) => ({ ...box, variantId: String(100 + index) })),
-  eligibleProducts: [{ id: "gid://shopify/Product/10", handle: "gift-candle", title: "Gift candle", maxQuantity: 20 }],
+  eligibleProducts: [{ id: "gid://shopify/Product/10", handle: "gift-candle", title: "Gift candle", maxQuantity: 20, allowedBoxKeys: defaults.boxes.map(box => box.key) }],
 });
 
 test("accepts and normalizes box names and design colours", () => {
@@ -44,4 +44,25 @@ test("validates merchant box visibility, image URLs and product quantity limits"
   assert.equal(parsed.eligibleProducts[0].maxQuantity, 2);
   const badLimit = valid(); badLimit.eligibleProducts[0].maxQuantity = 21; assert.throws(() => parseConfig(badLimit));
   const badImage = valid(); badImage.boxes[0].imageUrl = "http://example.com/box.jpg"; assert.throws(() => parseConfig(badImage));
+});
+
+test("supports independently configured box sizes and product-to-box restrictions", () => {
+  const config = valid();
+  config.boxes.push({ key: "party-box", name: "Party", capacity: 4, price: 1299, variantId: "400", active: true, imageUrl: "", description: "" });
+  config.eligibleProducts[0].allowedBoxKeys = ["party-box"];
+  const parsed = parseConfig(config);
+  assert.equal(parsed.boxes.length, 4);
+  assert.deepEqual(parsed.eligibleProducts[0].allowedBoxKeys, ["party-box"]);
+  const invalidRestriction = structuredClone(config);
+  invalidRestriction.eligibleProducts[0].allowedBoxKeys = ["missing-box"];
+  assert.throws(() => parseConfig(invalidRestriction));
+});
+
+test("an empty box list remains a valid setup draft and missing optional values use defaults", () => {
+  const empty = parseConfig({ boxes: [], eligibleProducts: [] });
+  assert.deepEqual(empty.boxes, []);
+  assert.deepEqual(empty.eligibleProducts, []);
+  assert.equal(empty.widgetHeading, defaults.widgetHeading);
+  assert.equal(empty.storefrontDescription, defaults.storefrontDescription);
+  assert.equal(empty.designs.length, defaults.designs.length);
 });

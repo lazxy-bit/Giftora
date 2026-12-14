@@ -5,6 +5,7 @@ import { JSDOM, VirtualConsole } from "jsdom";
 
 const asset = fs.readFileSync("extensions/giftora/assets/giftora.js", "utf8");
 const block = fs.readFileSync("extensions/giftora/blocks/gift-builder.liquid", "utf8");
+const snippet = fs.readFileSync("extensions/giftora/snippets/giftora-builder.liquid", "utf8");
 const config = {
   boxes: [{ key: "small", name: "Small", capacity: 1, price: 499, variantId: "500", active: true, imageUrl: "", description: "" }],
   designs: [{ id: "red", name: "Red & Gold", color: "#B4233D", imageUrl: "" }],
@@ -36,7 +37,8 @@ test("Gift Builder is a section-level app block available on every template", ()
   assert.match(block, /"templates"\s*:\s*\["\*"\]/);
   assert.match(block, /request\.design_mode/);
   assert.match(block, /Create Your Gift Box/);
-  assert.match(block, /<dialog class="giftora-panel"/);
+  assert.match(block, /render 'giftora-builder'/);
+  assert.match(snippet, /<dialog class="giftora-panel"/);
 });
 
 test("builder modal requires a full box, enforces unit limits, and posts real cart lines", async () => {
@@ -50,7 +52,8 @@ test("builder modal requires a full box, enforces unit limits, and posts real ca
   f.d.querySelector('.giftora-quantity-button[aria-label="Add one Gift candle"]').click();
   assert.equal(next().disabled, false);
   assert.match(f.d.querySelector(".giftora-count").textContent, /1 of 1/);
-  assert.match(f.d.querySelector(".giftora-total").textContent, /619/);
+  assert.match(f.d.querySelector(".giftora-totals").textContent, /Box charge: ₹499/);
+  assert.match(f.d.querySelector(".giftora-total").textContent, /Total: ₹619/);
   assert.equal(JSON.parse(f.w.localStorage.getItem("giftora:builder:v3:demo.myshopify.com:INR")).items.length, 1);
   next().click(); // card message
   f.d.querySelector(".giftora-message-input").value = "Happy birthday!";
@@ -66,10 +69,12 @@ test("builder modal requires a full box, enforces unit limits, and posts real ca
   assert.equal(payload.items[0].id, "500");
   assert.equal(payload.items[0].quantity, 1);
   assert.equal(payload.items[0].properties.Design, "Red & Gold");
-  assert.equal(payload.items[0].properties["Gift box contents"], "Gift candle × 1");
+  assert.equal(payload.items[0].properties["Item 1"], "Gift candle");
+  assert.equal(payload.items[0].properties._item_ids, "11");
   assert.equal(payload.items[0].properties["Card message"], "Happy birthday!");
   assert.equal(payload.items[1].id, "11");
   assert.equal(payload.items[1].quantity, 1);
+  assert.equal(payload.items[1].properties._giftora_component, "gift_item");
   assert.equal(f.w.localStorage.getItem("giftora:builder:v3:demo.myshopify.com:INR"), null);
   f.dom.window.close();
 });
@@ -87,5 +92,19 @@ test("product-specific quantity limits stop extra units before the box is full",
   assert.equal(f.d.querySelector('.giftora-quantity-button[aria-label="Add one Gift candle"]').disabled, true);
   assert.equal(f.d.querySelector(".giftora-next").disabled, true);
   assert.match(f.d.querySelector(".giftora-count").textContent, /1 of 2 items selected · 1 remaining/);
+  f.dom.window.close();
+});
+
+test("only products permitted for the chosen box size can be selected", async () => {
+  const restricted = structuredClone(config);
+  restricted.eligibleProducts[0].allowedBoxKeys = [];
+  const f = fixture(restricted);
+  f.d.querySelector(".giftora-launch").click();
+  f.d.querySelector(".giftora-next").click();
+  f.d.querySelector(".giftora-next").click();
+  await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(f.d.querySelector(".giftora-quantity-button[aria-label='Add one Gift candle']"), null);
+  assert.match(f.d.querySelector(".giftora-empty").textContent, /No eligible products are configured/);
+  assert.equal(f.d.querySelector(".giftora-next").disabled, true);
   f.dom.window.close();
 });

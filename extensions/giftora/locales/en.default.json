@@ -1,13 +1,23 @@
 {
   "gift_builder": {
     "name": "Gift Builder",
+    "embed_name": "Floating Gift Builder",
     "setup_title": "Set up Giftora in the app admin first.",
     "setup_body": "Choose your box sizes, designs and eligible products, then save settings before shoppers can use this builder.",
+    "embed_setup_body": "Enable and configure Giftora in the app before using the floating gift builder button.",
     "settings": {
       "heading": "Heading",
       "subheading": "Subheading",
+      "launch_text": "Launch button text",
       "button_text": "Add to cart button",
-      "accent": "Accent colour"
+      "accent": "Accent colour",
+      "position": {
+        "label": "Button position",
+        "options": {
+          "bottom_right": "Bottom right",
+          "bottom_left": "Bottom left"
+        }
+      }
     }
   }
 }

@@ -1,7 +1,7 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "21d54b1f3c8fdab9e002feaa18960ef1"
-application_url = "https://example.com"
+application_url = "https://giftora-749m.vercel.app"
 embedded = true
 name = "Giftora"
 
@@ -13,7 +13,7 @@ api_version = "2027-01"
 scopes = "read_inventory,read_locations,read_orders,read_products,write_inventory,write_products"
 
 [auth]
-redirect_urls = [ "https://example.com/api/auth" ]
+redirect_urls = [ "https://giftora-749m.vercel.app/auth/callback" ]
 
 [build]
 automatically_update_urls_on_dev = true

@@ -1,0 +1,50 @@
+{% doc %}
+Renders the shared Giftora builder markup for the app block and floating app embed.
+@param {object} giftora_settings - Published Giftora app installation settings
+@param {object} block_settings - Current theme block settings
+@param {string} shop_domain - Permanent shop domain
+@param {string} currency - Current cart currency
+@param {string} root_url - Locale-aware storefront root URL
+@param {string} [block_attributes] - App block editor attributes
+@param {boolean} [floating] - Whether to render the floating embed variant
+@param {string} [position] - Floating button screen position
+{% enddoc %}
+{% assign giftora_heading = giftora_settings.widgetHeading | default: block_settings.heading %}
+{% assign giftora_subheading = giftora_settings.widgetDescription | default: block_settings.subheading %}
+{% if floating %}
+  {% assign giftora_launch_label = block_settings.launch_text | default: giftora_settings.launchLabel %}
+{% else %}
+  {% assign giftora_launch_label = giftora_settings.launchLabel | default: block_settings.launch_text %}
+{% endif %}
+{% assign giftora_button_label = giftora_settings.buttonLabel | default: block_settings.button_text %}
+{% assign giftora_accent = giftora_settings.accentColor | default: block_settings.accent %}
+<div class="giftora-builder{% if floating %} giftora-builder--floating giftora-builder--{{ position | default: 'bottom-right' | escape }}{% endif %}" data-giftora-builder{% if floating %} data-giftora-floating="true"{% endif %}
+  data-shop="{{ shop_domain | escape }}"
+  data-currency="{{ currency | escape }}"
+  data-root="{{ root_url | escape }}"
+  data-json="{{ giftora_settings | json | escape }}"
+  data-heading="{{ giftora_heading | escape }}"
+  data-subheading="{{ giftora_subheading | escape }}"
+  data-launch-label="{{ giftora_launch_label | escape }}"
+  data-button-text="{{ giftora_button_label | escape }}"
+  style="--giftora-accent: {{ giftora_accent }}"
+  {{ block_attributes }}>
+  {% unless floating %}
+    <button type="button" class="giftora-launch">{{ giftora_launch_label | escape }}</button>
+    {% if giftora_settings.storefrontDescription != blank %}<p class="giftora-storefront-description">{{ giftora_settings.storefrontDescription | escape }}</p>{% endif %}
+  {% endunless %}
+  {% if floating %}<button type="button" class="giftora-launch">{{ giftora_launch_label | escape }}</button>{% endif %}
+  <dialog class="giftora-panel" aria-label="{{ giftora_heading | escape }}">
+    <div class="giftora-studio-banner"></div>
+    <h2 class="giftora-heading">{{ giftora_heading | escape }}</h2>
+    <p class="giftora-subheading">{{ giftora_subheading | escape }}</p>
+    <div class="giftora-wizard-status" role="status" aria-live="polite"></div>
+    <nav class="giftora-steps" aria-label="Gift builder steps"></nav>
+    <div class="giftora-step-content"></div>
+    <div class="giftora-nav">
+      <button type="button" class="giftora-back" hidden>Back</button>
+      <button type="button" class="giftora-next">Continue</button>
+    </div>
+    <button type="button" class="giftora-close">Close gift builder</button>
+  </dialog>
+</div>
