@@ -72,6 +72,46 @@
 @media (max-width: 420px) { .giftora-login-benefits { grid-template-columns: 1fr; }.giftora-login-benefits > div { display: flex; }.giftora-login-benefits small { font-size: 10px; }.giftora-login-footer { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 
+/* Luxury login polish, preserving the existing form and responsive layout. */
+:root { --giftora-plum: #33133d; --giftora-purple: #5a2161; --giftora-lavender-soft: #f3eef6; --giftora-paper: #fbf9fc; --giftora-border: rgb(51 19 61 / 8%); --giftora-shadow: 0 24px 65px rgb(51 19 61 / 10%); }
+.giftora-login { background: radial-gradient(ellipse at 10% 0%, #fff 0, transparent 38%), linear-gradient(135deg,#fbf9fc 0%,#f3eef6 56%,#eee5f1 100%); }
+.giftora-login-story { overflow: hidden; border-color: rgb(230 197 100 / 18%); border-radius: 28px; background: linear-gradient(145deg,#25102e 0%,#33133d 48%,#5a2161 100%); color: #fff; box-shadow: 0 22px 55px rgb(51 19 61 / 16%); animation: giftora-login-rise .8s cubic-bezier(.22,1,.36,1) 100ms both; }
+.giftora-login-story::before { position: absolute; z-index: 0; inset: -20%; background: linear-gradient(110deg,transparent 38%,rgb(230 197 100 / 6%) 48%,rgb(255 255 255 / 9%) 50%,transparent 60%); content: ""; transform: translateX(-45%); animation: giftora-login-shimmer 8s ease-in-out infinite; pointer-events: none; }
+.giftora-login-story::after { position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='320' viewBox='0 0 800 320'%3E%3Cpath d='M-40 250C120 24 235 293 400 130S630 30 850 170M-30 285C130 75 270 310 440 170S660 68 840 205' fill='none' stroke='%23E6C564' stroke-opacity='.25' stroke-width='1.2' stroke-dasharray='1000'/%3E%3C/svg%3E") center/cover no-repeat; content: ""; pointer-events: none; }
+.giftora-wordmark, .giftora-login-copy, .giftora-login-benefits { position: relative; z-index: 1; color: #fff; }
+.giftora-wordmark strong, .giftora-login-copy h1 { font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif; color: #fff; }
+.giftora-wordmark small, .giftora-login-copy h1 em { color: #e6c564; }
+.giftora-mark { border-color: rgb(230 197 100 / 45%); background: linear-gradient(145deg,#fff8e7,#e6c564); }
+.giftora-mark::before, .giftora-mark::after { border-color: #5a2161; }.giftora-mark > span { background: linear-gradient(90deg,#5a2161 0 43%,#d4af37 43% 58%,#5a2161 58%); }
+.giftora-login-copy { animation: giftora-login-rise .8s cubic-bezier(.22,1,.36,1) 180ms both; }
+.giftora-login-copy .giftora-kicker { color: #e6c564; }
+.giftora-login-intro { color: rgb(255 255 255 / 75%); }
+.giftora-hero-art { isolation: isolate; background: radial-gradient(ellipse at 52% 74%,rgb(230 197 100 / 12%),transparent 50%),rgb(255 255 255 / 4%); border: 1px solid rgb(230 197 100 / 18%); animation: giftora-login-rise .8s cubic-bezier(.22,1,.36,1) 220ms both; }
+.giftora-hero-art::before { background: linear-gradient(112deg,transparent 42%,rgb(230 197 100 / 9%) 49%,rgb(255 255 255 / 10%) 50%,transparent 57%); }
+.giftora-art-halo { border-color: rgb(230 197 100 / 24%); box-shadow: 0 0 0 22px rgb(255 255 255 / 3%),0 0 0 48px rgb(230 197 100 / 5%); }
+.giftora-login-gift-box { border-color: #6b3a76; background: linear-gradient(105deg,#351340,#5a2161 55%,#3b1744); box-shadow: inset 10px 0 22px #ffffff0d,inset -14px 0 22px #16091b66,0 27px 40px rgb(15 5 19 / 40%); animation: giftora-login-box-float 6s ease-in-out infinite alternate; transition: filter 300ms ease; }
+.giftora-hero-art:hover .giftora-login-gift-box { filter: drop-shadow(0 12px 18px rgb(230 197 100 / 12%)); }
+.giftora-box-lid { border-color: #916d9b; background: linear-gradient(100deg,#51305c,#754d80 48%,#482450); }
+.giftora-box-ribbon { background: linear-gradient(90deg,#bd9130,#f8e5a1 48%,#b98a2d); }
+.giftora-box-knot, .giftora-box-knot::after { border-color: #e6c564; }
+.giftora-login-gift-tag { background: rgb(251 249 252 / 90%); color: #5a2161; backdrop-filter: blur(12px); }
+.giftora-art-caption { color: rgb(255 255 255 / 66%); }
+.giftora-art-spark { color: #e6c564; text-shadow: 0 0 14px rgb(230 197 100 / 55%); }
+.giftora-login-benefits > div { padding: 10px; border: 1px solid rgb(255 255 255 / 9%); border-radius: 14px; background: rgb(255 255 255 / 5%); backdrop-filter: blur(10px); }
+.giftora-benefit-icon { background: rgb(230 197 100 / 12%); color: #e6c564; }
+.giftora-login-benefits strong { color: #fff; }.giftora-login-benefits small { color: rgb(255 255 255 / 67%); }
+.giftora-login-card { border-color: rgb(51 19 61 / 8%); border-radius: 26px; box-shadow: 0 25px 70px rgb(51 19 61 / 11%); animation: giftora-login-rise .85s cubic-bezier(.22,1,.36,1) 100ms both; }
+.giftora-login-card h2 { font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif; }
+.giftora-shop-field { border-color: rgb(51 19 61 / 12%); transition: border-color 250ms ease, box-shadow 250ms ease; }
+.giftora-shop-field:focus-within { border-color: #d4af37; box-shadow: 0 0 0 1px #d4af37,0 0 0 5px rgb(90 33 97 / 10%); }
+.giftora-login-submit { background: linear-gradient(110deg,#33133d,#5a2161 75%,#6c3471); box-shadow: 0 10px 24px rgb(51 19 61 / 22%),inset 0 1px rgb(230 197 100 / 36%); transition: transform 250ms cubic-bezier(.22,1,.36,1),box-shadow 250ms ease; }
+.giftora-login-submit:hover { box-shadow: 0 14px 30px rgb(51 19 61 / 24%),0 0 0 3px rgb(212 175 55 / 12%); filter: none; transform: scale(1.015); }
+.giftora-login-submit span { color: #e6c564; transition: transform 250ms ease; }.giftora-login-submit:hover span { transform: translateX(4px); }
+@keyframes giftora-login-rise { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+@keyframes giftora-login-box-float { from { translate: -50% -6px; } to { translate: -50% 6px; } }
+@keyframes giftora-login-shimmer { 0%,35% { transform: translateX(-45%); } 75%,100% { transform: translateX(45%); } }
+@media (prefers-reduced-motion: reduce) { .giftora-login-story, .giftora-login-story::before, .giftora-login-copy, .giftora-hero-art, .giftora-login-gift-box, .giftora-login-card { animation: none !important; } }
+
 /* Compact login layout to keep the store connection in focus. */
 .giftora-login { grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); align-items: center; gap: clamp(18px, 2vw, 28px); padding: 20px; }
 .giftora-login-story { min-height: 0; padding: clamp(22px, 2.4vw, 34px); border-radius: 24px; }
