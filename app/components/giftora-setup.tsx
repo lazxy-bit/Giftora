@@ -84,7 +84,7 @@ export function GiftoraSetupFrame({
           const accessible = pages.slice(0, pageIndex).every(prior => isSectionValid(config, prior.id)) && (pageIndex <= index || !dirty);
           const className = `giftora-setup-step${current ? " is-current" : ""}${complete ? " is-complete" : ""}`;
           return accessible ? <Link key={page.id} to={`${page.path}${search}`} aria-current={current ? "step" : undefined} className={className}>
-            <span className="giftora-setup-step-number">{pageIndex + 1}</span>
+            <span className="giftora-setup-step-number">{complete ? "✓" : pageIndex + 1}</span>
             <span className="giftora-setup-step-copy"><strong>{page.label}</strong><small>{current ? "Current step" : complete ? "Complete" : pageIndex < index ? "Needs attention" : "Not complete"}</small></span>
           </Link> : <div key={page.id} aria-disabled="true" className={`${className} is-disabled`}>
             <span className="giftora-setup-step-number">{pageIndex + 1}</span>

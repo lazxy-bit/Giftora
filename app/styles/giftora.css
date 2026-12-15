@@ -191,3 +191,222 @@ s-page[inline-size="large"] { width: min(100%, 1480px); }
 @keyframes giftora-breathe { 0%,100% { box-shadow: 0 0 0 3px rgb(111 155 117 / 12%); } 50% { box-shadow: 0 0 0 6px rgb(111 155 117 / 4%); } }
 @keyframes giftora-progress-in { from { width: 0; } }
 @media (prefers-reduced-motion: reduce) { .giftora-dashboard-hero, .giftora-dashboard-stat, .giftora-gift-art, .giftora-gift-box, .giftora-dashboard-hero::before, .giftora-dashboard-hero::after, .giftora-live-indicator::before, .giftora-progress-track span { animation: none !important; } }
+
+/* Global Luxury Admin Theme & 4-Step Setup Stepper */
+:root {
+  --giftora-plum: #2d1034;
+  --giftora-purple: #5a2161;
+  --giftora-gold: #d4af37;
+  --giftora-gold-light: #e6c564;
+  --giftora-paper: #fbf9fc;
+}
+
+.giftora-app-shell {
+  background:
+    radial-gradient(circle at top right, rgb(230 197 100 / 8%), rgb(90 33 97 / 5%), transparent 70%),
+    #fbf9fc;
+}
+
+.giftora-app-brandmark {
+  position: relative;
+  border: 1px solid rgb(230 197 100 / 45%);
+  border-radius: 12px;
+  background: linear-gradient(145deg, #2d1034, #5a2161);
+  box-shadow: 0 6px 16px rgb(45 16 52 / 18%);
+  transform: none;
+}
+
+.giftora-app-brandmark::before,
+.giftora-app-brandmark::after {
+  position: absolute;
+  top: 7px;
+  width: 9px;
+  height: 6px;
+  border: 1.5px solid #e6c564;
+  border-radius: 8px 8px 2px 8px;
+  content: "";
+}
+
+.giftora-app-brandmark::before {
+  left: 8px;
+  transform: rotate(25deg);
+}
+
+.giftora-app-brandmark::after {
+  right: 8px;
+  transform: scaleX(-1) rotate(25deg);
+}
+
+.giftora-app-brandmark > span {
+  width: 16px;
+  height: 12px;
+  margin-top: 6px;
+  border-radius: 2px 2px 4px 4px;
+  background: linear-gradient(90deg, #e6c564 0 43%, #36143e 43% 58%, #e6c564 58%);
+}
+
+.giftora-app-brand small {
+  color: #b08b36;
+  letter-spacing: 0.2em;
+}
+
+.giftora-app-header-note {
+  border-color: rgb(90 33 97 / 12%);
+  background: #f3eef6;
+  color: #5a2161;
+  font-weight: 500;
+}
+
+.giftora-app-header-note::before {
+  display: none;
+}
+
+.giftora-header-star {
+  color: #d4af37;
+  font-size: 12px;
+}
+
+s-page h1,
+s-page h2,
+s-page h3 {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  letter-spacing: -0.02em;
+  color: #2d1034;
+}
+
+s-page > s-section {
+  border-color: rgb(59 19 66 / 10%);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgb(45 16 52 / 3%);
+  animation: giftora-admin-fade-up 0.5s ease-out both;
+}
+
+.giftora-setup-step {
+  border-radius: 14px;
+  border-color: rgb(59 19 66 / 10%);
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.giftora-setup-step:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgb(45 16 52 / 7%);
+}
+
+.giftora-setup-step.is-complete {
+  border-color: rgb(16 185 129 / 30%);
+  background: #fff;
+}
+
+.giftora-setup-step.is-complete .giftora-setup-step-number {
+  background: rgb(16 185 129 / 12%);
+  color: #059669;
+  border-radius: 50%;
+}
+
+.giftora-setup-step.is-complete .giftora-setup-step-copy small {
+  color: #059669;
+  font-weight: 600;
+}
+
+.giftora-setup-step[aria-current="step"] {
+  border: 1.5px solid #5a2161;
+  background: rgb(90 33 97 / 3%);
+  box-shadow: 0 0 0 2px rgb(90 33 97 / 8%);
+}
+
+.giftora-setup-step[aria-current="step"] .giftora-setup-step-number {
+  background: #3d1546;
+  color: #fff;
+  border-radius: 50%;
+}
+
+.giftora-setup-step[aria-current="step"] .giftora-setup-step-copy small {
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(230 197 100 / 20%);
+  color: #5a2161;
+  font-weight: 600;
+}
+
+@keyframes giftora-admin-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  s-page > s-section {
+    animation: none !important;
+  }
+}
+
+/* Page-Specific Luxury Upgrades: Gift Boxes, Design Studio, Settings, Plans & Pricing */
+.giftora-box-admin-card s-section {
+  border: 1px solid #f3f4f6;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(45 16 52 / 3%);
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.giftora-box-admin-card:hover s-section {
+  border-color: rgb(90 33 97 / 40%);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgb(45 16 52 / 8%);
+}
+
+.giftora-template-choice {
+  border-radius: 16px !important;
+  background: #fff !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease !important;
+}
+
+.giftora-template-choice:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgb(45 16 52 / 9%) !important;
+}
+
+.giftora-template-choice[aria-pressed="true"] {
+  border: 1.5px solid #5a2161 !important;
+  box-shadow: 0 0 0 2px rgb(90 33 97 / 15%), 0 10px 24px rgb(45 16 52 / 8%) !important;
+}
+
+input[type="checkbox"] {
+  accent-color: #3d1546;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #5a2161;
+  box-shadow: 0 0 0 2px rgb(90 33 97 / 15%);
+}
+
+.giftora-plan-card {
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 4px 16px rgb(45 16 52 / 4%) !important;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease !important;
+}
+
+.giftora-plan-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgb(45 16 52 / 10%) !important;
+}
+
+.giftora-plan-card:nth-child(2) {
+  border-color: #d4af37 !important;
+  background: linear-gradient(180deg, rgb(230 197 100 / 9%) 0%, #fff 28%) !important;
+}
+
+.giftora-plan-card:nth-child(3) {
+  border-top: 4px solid #3d1546 !important;
+}

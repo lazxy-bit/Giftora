@@ -27,8 +27,8 @@ export default function App() {
       </NavMenu>
       <div className="giftora-app-shell">
         <header className="giftora-app-header">
-          <a href="/app" className="giftora-app-brand"><span className="giftora-app-brandmark" aria-hidden="true">g</span><span><strong>Giftora</strong><small>GIFT BOX BUILDER</small></span></a>
-          <span className="giftora-app-header-note">Thoughtfully made for every occasion</span>
+          <a href="/app" className="giftora-app-brand"><span className="giftora-app-brandmark" aria-hidden="true"><span /></span><span><strong>Giftora</strong><small>GIFT BOX BUILDER</small></span></a>
+          <span className="giftora-app-header-note"><span className="giftora-header-star" aria-hidden="true">✦</span> Thoughtfully made for every occasion</span>
         </header>
         <Outlet />
       </div>
