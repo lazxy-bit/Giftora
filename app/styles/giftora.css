@@ -187,7 +187,7 @@ s-page[inline-size="large"] { width: min(100%, 1480px); }
 @keyframes giftora-rise { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
 @keyframes giftora-float { from { translate: 0 -6px; } to { translate: 0 6px; } }
 @keyframes giftora-shimmer { 0%, 35% { transform: translateX(-45%); } 75%, 100% { transform: translateX(45%); } }
-@keyframes giftora-curve { to { stroke-dashoffset: -2000; } }
+@keyframes giftora-curve { 0%, 100% { opacity: .85; transform: translateX(0); } 50% { opacity: 1; transform: translateX(-12px); } }
 @keyframes giftora-breathe { 0%,100% { box-shadow: 0 0 0 3px rgb(111 155 117 / 12%); } 50% { box-shadow: 0 0 0 6px rgb(111 155 117 / 4%); } }
 @keyframes giftora-progress-in { from { width: 0; } }
 @media (prefers-reduced-motion: reduce) { .giftora-dashboard-hero, .giftora-dashboard-stat, .giftora-gift-art, .giftora-gift-box, .giftora-dashboard-hero::before, .giftora-dashboard-hero::after, .giftora-live-indicator::before, .giftora-progress-track span { animation: none !important; } }

@@ -13,7 +13,10 @@ api_version = "2027-01"
 scopes = "read_inventory,read_locations,read_orders,read_products,write_inventory,write_products"
 
 [auth]
-redirect_urls = [ "https://giftora-749m.vercel.app/auth/callback" ]
+redirect_urls = [ "https://giftora-749m.vercel.app/auth/callback",
+  "https://giftora-749m.vercel.app/auth/shopify/callback",
+  "https://giftora-749m.vercel.app/api/auth/callback" ]
 
 [build]
+include_config_on_deploy = true
 automatically_update_urls_on_dev = true

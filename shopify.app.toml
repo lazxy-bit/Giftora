@@ -1,8 +1,8 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "0dfb512ed288e922af6c190ef4c0ad95"
+client_id = "21d54b1f3c8fdab9e002feaa18960ef1"
 name = "Giftora"
-application_url = "https://giftora-749m.vercel.app"
+application_url = "giftora-749m.vercel.app"
 embedded = true
 
 [webhooks]
@@ -10,10 +10,13 @@ api_version = "2027-01"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_products,write_products,read_publications,write_publications"
+scopes = "read_products,write_products,write_app_proxy"
 
 [auth]
-redirect_urls = [ "https://giftora-749m.vercel.app/auth/callback" ]
+redirect_urls = [ "https://giftora-749m.vercel.app/auth/callback",
+  "https://giftora-749m.vercel.app/auth/shopify/callback",
+  "https://giftora-749m.vercel.app/api/auth/callback"
+  ]
 
 [build]
 automatically_update_urls_on_dev = true
