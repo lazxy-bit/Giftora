@@ -5,6 +5,7 @@ export type GiftoraPlan = "free" | "growth" | "pro" | "unknown";
 export type PlanStatus = {
   configured: boolean;
   plan: GiftoraPlan;
+  pendingPlan?: GiftoraPlan | null;
   handle: string | null;
   billingPeriod: string | null;
   planSelectionUrl: string | null;
@@ -13,7 +14,13 @@ export type PlanStatus = {
 
 type SubscriptionCache = { expiresAt: number; status: PlanStatus };
 const cache = new Map<string, SubscriptionCache>();
+const demoPlanOverrides = new Map<string, GiftoraPlan>();
 const cacheMs = 60_000;
+
+export function setDemoPlan(shop: string, plan: GiftoraPlan) {
+  demoPlanOverrides.set(shop, plan);
+  cache.delete(shop);
+}
 
 function planSettings() {
   const partnerOrgId = process.env.SHOPIFY_PARTNER_ORG_ID;
@@ -37,14 +44,14 @@ function planSettings() {
 
 export async function getPlanStatus(admin: Admin, shop: string): Promise<PlanStatus> {
   const settings = planSettings();
+  const storeHandle = shop.replace(/\.myshopify\.com$/i, "");
+  const appHandle = settings.appHandle || "giftora";
+  const planSelectionUrl = `https://admin.shopify.com/store/${encodeURIComponent(storeHandle)}/charges/${encodeURIComponent(appHandle)}/pricing_plans`;
   if (!settings.configured) {
-    return { configured: false, plan: "unknown", handle: null, billingPeriod: null, planSelectionUrl: null, setupMessage: settings.setupMessage };
+    return { configured: false, plan: demoPlanOverrides.get(shop) || "free", pendingPlan: null, handle: demoPlanOverrides.get(shop) || "free", billingPeriod: null, planSelectionUrl, setupMessage: settings.setupMessage };
   }
   const cached = cache.get(shop);
   if (cached && cached.expiresAt > Date.now()) return cached.status;
-
-  const storeHandle = shop.replace(/\.myshopify\.com$/i, "");
-  const planSelectionUrl = `https://admin.shopify.com/store/${encodeURIComponent(storeHandle)}/charges/${encodeURIComponent(settings.appHandle!)}/pricing_plans`;
   try {
     const { shop: shopData } = await graphql(admin, `#graphql query GiftoraPlanShop { shop { id } }`);
     const response = await fetch(`https://partners.shopify.com/${settings.partnerOrgId}/api/2026-10/graphql.json`, {

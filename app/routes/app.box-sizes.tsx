@@ -146,7 +146,12 @@ export default function BoxSizesPage() {
             </s-stack>
           </s-section></div>;
         })}
-        <s-button variant="primary" disabled={config.boxes.length >= 20} onClick={() => setEditing({ key: null, draft: { ...blankBox } })}>Add box size</s-button>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12, marginTop: 12 }}>
+        <s-button variant="primary" disabled={config.boxes.length >= (data.planStatus.plan !== "growth" && data.planStatus.plan !== "pro" ? 3 : 20)} onClick={() => setEditing({ key: null, draft: { ...blankBox } })}>Add box size</s-button>
+        {data.planStatus.plan !== "growth" && data.planStatus.plan !== "pro" && config.boxes.length >= 3 && (
+          <span style={{ fontSize: 12, color: "#5A2161" }}>Upgrade to Growth ($49/mo) to add up to 20 box sizes. <a href="/app/plans">View plans →</a></span>
+        )}
+      </div>
       </s-stack>
     </s-section>
 
@@ -179,8 +184,11 @@ export default function BoxSizesPage() {
       <h2 id="box-form-heading">{editing.key ? "Edit box size" : "Add box size"}</h2>
       <s-stack gap="base">
         <s-text-field label="Box name" value={editing.draft.name} required maxLength={40} onInput={event => { const value = event.currentTarget.value; setEditing(current => current && ({ ...current, draft: { ...current.draft, name: value } })); }} />
-        <s-number-field label="Maximum product capacity" value={String(editing.draft.capacity)} min={1} max={20} step={1} onInput={event => { const value = Number(event.currentTarget.value); setEditing(current => current && ({ ...current, draft: { ...current.draft, capacity: value } })); }} />
-        <s-number-field label="Fixed box price" value={String(editing.draft.price)} min={0} step={0.01} onInput={event => { const value = Number(event.currentTarget.value); setEditing(current => current && ({ ...current, draft: { ...current.draft, price: value } })); }} />
+        <s-number-field label={data.planStatus.plan !== "growth" && data.planStatus.plan !== "pro" ? "Maximum product capacity 🔒 (Growth)" : "Maximum product capacity"} disabled={data.planStatus.plan !== "growth" && data.planStatus.plan !== "pro"} value={String(editing.draft.capacity)} min={1} max={20} step={1} onInput={event => { const value = Number(event.currentTarget.value); setEditing(current => current && ({ ...current, draft: { ...current.draft, capacity: value } })); }} />
+        <s-number-field label={data.planStatus.plan !== "growth" && data.planStatus.plan !== "pro" ? "Fixed box price 🔒 (Growth)" : "Fixed box price"} disabled={data.planStatus.plan !== "growth" && data.planStatus.plan !== "pro"} value={String(editing.draft.price)} min={0} step={0.01} onInput={event => { const value = Number(event.currentTarget.value); setEditing(current => current && ({ ...current, draft: { ...current.draft, price: value } })); }} />
+        {data.planStatus.plan !== "growth" && data.planStatus.plan !== "pro" && (
+          <p style={{ margin: "4px 0 8px", fontSize: 12, color: "#6E5673" }}>🔒 Editable prices &amp; capacities require Growth. <a href="/app/plans">Upgrade plan →</a></p>
+        )}
         <s-text-field label="Box image URL (HTTPS, optional)" value={editing.draft.imageUrl} onInput={event => { const value = event.currentTarget.value; setEditing(current => current && ({ ...current, draft: { ...current.draft, imageUrl: value } })); }} />
         <s-text-field label="Description (optional)" value={editing.draft.description} maxLength={200} onInput={event => { const value = event.currentTarget.value; setEditing(current => current && ({ ...current, draft: { ...current.draft, description: value } })); }} />
         <s-checkbox label="Enable this box size" checked={editing.draft.active} onChange={event => { const active = event.currentTarget.checked; setEditing(current => current && ({ ...current, draft: { ...current.draft, active } })); }} />

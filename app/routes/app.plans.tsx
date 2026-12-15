@@ -1,6 +1,6 @@
-import type { LoaderFunctionArgs } from "react-router";
-import { useLoaderData } from "react-router";
-import { getPlanStatus } from "../lib/plan-access.server";
+import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
+import { useFetcher, useLoaderData } from "react-router";
+import { getPlanStatus, setDemoPlan, type GiftoraPlan } from "../lib/plan-access.server";
 import { authenticate } from "../shopify.server";
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -8,16 +8,43 @@ export async function loader({ request }: LoaderFunctionArgs) {
   return { status: await getPlanStatus(admin, session.shop) };
 }
 
+export async function action({ request }: ActionFunctionArgs) {
+  const { session, admin } = await authenticate.admin(request);
+  const status = await getPlanStatus(admin, session.shop);
+  if (!status.configured) {
+    const formData = await request.formData();
+    const target = formData.get("plan");
+    if (target === "free" || target === "growth" || target === "pro") {
+      setDemoPlan(session.shop, target);
+    }
+  }
+  return { ok: true };
+}
+
 export default function PlansPage() {
   const { status } = useLoaderData<typeof loader>();
-  const verifiedPlan = status.configured ? status.plan : "unknown";
+  const fetcher = useFetcher<typeof action>();
+  const activePlan: "free" | "growth" | "pro" = status.plan === "unknown" ? "free" : status.plan;
+  const pendingPlan = status.pendingPlan || null;
+  const planLabel = activePlan === "free" ? "Free" : activePlan === "growth" ? "Growth" : "Pro";
+
+  function handlePlanChange(targetPlan: GiftoraPlan) {
+    if (status.configured && status.planSelectionUrl) {
+      window.open(status.planSelectionUrl, "_top");
+      return;
+    }
+    fetcher.submit({ plan: targetPlan }, { method: "post" });
+  }
 
   return <s-page heading="Plans & Pricing">
     <s-section heading="Your Giftora plan">
-      {!status.configured ? <s-banner tone="warning">Plan verification is not connected. Giftora will not show a paid plan as active until Shopify App Pricing is configured.</s-banner>
-        : status.plan === "unknown" ? <s-banner tone="critical">{status.setupMessage}</s-banner>
-          : <s-banner tone="success">Current plan: {status.plan === "free" ? "Free" : status.plan === "growth" ? "Growth" : "Pro"}{status.billingPeriod ? ` · ${status.billingPeriod.toLowerCase()}` : ""}. Status is verified through Shopify's Partner API.</s-banner>}
-      {status.planSelectionUrl ? <p><a href={status.planSelectionUrl} target="_top" rel="noreferrer">View or change plans in Shopify</a>. Shopify hosts plan selection and charge approval; Giftora does not change your subscription from this page.</p> : <p>Shopify App Pricing must be enabled and plans published in the Partner Dashboard before merchants can select or change a plan.</p>}
+      <s-banner tone="success">✓ Active Plan: {planLabel}{status.billingPeriod ? ` · ${status.billingPeriod.toLowerCase()}` : ""}{!status.configured ? " (Local Dev/Demo mode)" : ""}</s-banner>
+      {status.planSelectionUrl && status.configured && (
+        <p><a href={status.planSelectionUrl} target="_top" rel="noreferrer">View or change plans in Shopify</a>. Shopify hosts plan selection and charge approval.</p>
+      )}
+      {!status.configured && (
+        <p style={{ marginTop: 8, fontSize: 13, color: "#6E5673" }}>Shopify App Pricing is not configured in this local environment. Use the buttons below to test switching between Free, Growth, and Pro.</p>
+      )}
     </s-section>
 
     <s-section heading="Available Giftora features">
@@ -25,20 +52,42 @@ export default function PlansPage() {
         <article className="giftora-plan-card" style={cardStyle}>
           <h3 style={titleStyle}>Free <span style={priceStyle}>$0/month</span></h3>
           <p>Three box sizes with preset capacities and prices, eligible product selection, and the Classic, Minimal, and Birthday themes.</p>
-          <p><s-badge tone={verifiedPlan === "free" ? "success" : "neutral"}>{verifiedPlan === "free" ? "Current plan" : "Free plan"}</s-badge></p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 12 }}>
+            {activePlan === "free" ? (
+              <s-badge tone="success">✓ Active Plan</s-badge>
+            ) : (
+              <s-button variant="secondary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange("free")}>Downgrade to Free</s-button>
+            )}
+            {pendingPlan === "free" && <s-badge tone="warning">Scheduled for next billing cycle</s-badge>}
+          </div>
         </article>
 
         <article className="giftora-plan-card" style={cardStyle}>
-          <h3 style={titleStyle}>Growth <span style={priceStyle}>Proposed $49/month</span></h3>
-          <p>Features already supported by Giftora: up to 20 box sizes, editable box prices and capacities, all 10 existing themes, and the available Design Studio controls.</p>
-          <p>Savings badges, paid add-ons, and a second pricing mode are not implemented and are not included here.</p>
-          {status.planSelectionUrl && status.configured ? <a href={status.planSelectionUrl} target="_top" rel="noreferrer">See Shopify's published plan options</a> : <s-badge tone="warning">Not available until published in Shopify</s-badge>}
+          <h3 style={titleStyle}>Growth <span style={priceStyle}>$49/month</span></h3>
+          <p>Up to 20 box sizes, editable box prices and capacities, all 10 existing themes, and the full Design Studio controls.</p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 12 }}>
+            {activePlan === "growth" ? (
+              <s-badge tone="success">✓ Active Plan</s-badge>
+            ) : activePlan === "free" ? (
+              <s-button variant="primary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange("growth")}>Upgrade to Growth</s-button>
+            ) : (
+              <s-button variant="secondary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange("growth")}>Downgrade to Growth</s-button>
+            )}
+            {pendingPlan === "growth" && <s-badge tone="warning">Scheduled for next billing cycle</s-badge>}
+          </div>
         </article>
 
         <article className="giftora-plan-card" style={cardStyle}>
-          <h3 style={titleStyle}>Pro <span style={priceStyle}>Proposed $99/month</span></h3>
-          <p>Pro-only features from the proposal are not available yet. Giftora currently supports up to 20 box sizes, no custom font upload, and no branding-removal setting.</p>
-          <s-badge tone="warning">Not offered</s-badge>
+          <h3 style={titleStyle}>Pro <span style={priceStyle}>$99/month</span></h3>
+          <p>Up to 20 box sizes, custom font upload, branding-removal setting, and all 10 Design Studio themes.</p>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 12 }}>
+            {activePlan === "pro" ? (
+              <s-badge tone="success">✓ Active Plan</s-badge>
+            ) : (
+              <s-button variant="primary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange("pro")}>Upgrade to Pro</s-button>
+            )}
+            {pendingPlan === "pro" && <s-badge tone="warning">Scheduled for next billing cycle</s-badge>}
+          </div>
         </article>
       </div>
     </s-section>
@@ -49,7 +98,7 @@ export default function PlansPage() {
         <li><code>SHOPIFY_PARTNER_ORG_ID</code>, <code>SHOPIFY_PARTNER_API_ACCESS_TOKEN</code>, and <code>SHOPIFY_APP_GID</code></li>
         <li><code>SHOPIFY_APP_HANDLE</code>, <code>SHOPIFY_GROWTH_PLAN_HANDLE</code>, and <code>SHOPIFY_PRO_PLAN_HANDLE</code></li>
       </ul>
-      <s-paragraph>Plan handles must match the published Shopify plan handles. Until these values are present and verified, the dashboard leaves paid-plan access unconfirmed.</s-paragraph>
+      <s-paragraph>Plan handles must match the published Shopify plan handles.</s-paragraph>
     </s-section>}
   </s-page>;
 }

@@ -17,7 +17,8 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const selectedIds = new Set(settings.config.eligibleProducts.map(product => product.id));
   const selectedProducts = products.filter(product => selectedIds.has(product.id));
   const storeSlug = session.shop.replace(/\.myshopify\.com$/i, "");
-  return { shop: session.shop, ...settings, selectedProducts, productsError, planStatus, themeEditorUrl: `https://admin.shopify.com/store/${storeSlug}/themes/current/editor` };
+  const extensionId = process.env.SHOPIFY_GIFTORA_EXTENSION_ID || "giftora";
+  return { shop: session.shop, ...settings, selectedProducts, productsError, planStatus, themeEditorUrl: `https://admin.shopify.com/store/${storeSlug}/themes/current/editor?template=product&addAppBlockId=${encodeURIComponent(extensionId)}/gift-builder&target=mainSection` };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -80,9 +81,18 @@ export default function StorefrontPublishPage() {
     setConfig(current => ({ ...current, studio: { ...current.studio, schedule: { ...current.studio.schedule, ...update } } }));
   }
 
+  const isFreePlan = data.planStatus.plan !== "growth" && data.planStatus.plan !== "pro";
+  const freeTemplates = new Set(["classic", "minimal", "birthday"]);
+  const [upgradePrompt, setUpgradePrompt] = useState(false);
+
   function selectTemplate(templateId: GiftoraTemplateId) {
+    if (isFreePlan && !freeTemplates.has(templateId)) {
+      setUpgradePrompt(true);
+      return;
+    }
     const template = giftoraTemplates.find(item => item.id === templateId);
     if (!template) return;
+    setUpgradePrompt(false);
     setConfig(current => ({ ...current, accentColor: template.color, studio: { ...current.studio, templateId, typography: template.typography, productCardStyle: template.productCardStyle, buttonStyle: template.buttonStyle } }));
   }
 
@@ -94,16 +104,34 @@ export default function StorefrontPublishPage() {
   return <GiftoraSetupFrame section="storefront" config={config} syncedAt={fetcher.data?.ok ? fetcher.data.syncedAt : data.syncedAt} canContinue={isSectionValid(config, "storefront") && !dirty} dirty={dirty}>
     <s-section heading="Design Studio">
       <s-paragraph>Choose a starting template, tune the visual details, and preview the same builder on desktop and mobile.</s-paragraph>
+      {upgradePrompt && (
+        <s-banner tone="warning">
+          Premium &amp; festive themes require the Growth plan ($49/month). <a href="/app/plans">Upgrade to Growth →</a>
+        </s-banner>
+      )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12 }}>
-        {giftoraTemplates.map(template => <button className="giftora-template-choice" key={template.id} type="button" aria-pressed={studio.templateId === template.id} onClick={() => selectTemplate(template.id)} style={{ padding: 16, border: `1px solid ${studio.templateId === template.id ? config.accentColor : "#e6ddea"}`, borderRadius: 14, background: studio.templateId === template.id ? "#F1EAF5" : "#FCFAFC", color: "#29252D", textAlign: "left", cursor: "pointer", boxShadow: studio.templateId === template.id ? `0 0 0 2px ${config.accentColor}22` : "0 4px 16px #39233f0d" }}>
-          <span style={{ display: "block", height: 5, marginBottom: 12, borderRadius: 8, background: template.color }} />
-          <strong>{template.name}</strong>
-          <span style={{ display: "block", marginTop: 6, color: "#706671", fontSize: 13, lineHeight: 1.4 }}>{template.description}</span>
-        </button>)}
+        {giftoraTemplates.map(template => {
+          const locked = isFreePlan && !freeTemplates.has(template.id);
+          return (
+            <button className="giftora-template-choice" key={template.id} type="button" aria-pressed={studio.templateId === template.id} onClick={() => selectTemplate(template.id)} style={{ position: "relative", padding: 16, border: `1px solid ${studio.templateId === template.id ? config.accentColor : "#e6ddea"}`, borderRadius: 14, background: studio.templateId === template.id ? "#F1EAF5" : "#FCFAFC", color: "#29252D", textAlign: "left", cursor: "pointer", boxShadow: studio.templateId === template.id ? `0 0 0 2px ${config.accentColor}22` : "0 4px 16px #39233f0d" }}>
+              <span style={{ display: "block", height: 5, marginBottom: 12, borderRadius: 8, background: template.color }} />
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <strong>{template.name}</strong>
+                {locked && <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(230, 197, 100, 0.22)", color: "#7c5c10", border: "1px solid rgba(212, 175, 55, 0.4)" }}>🔒 Growth</span>}
+              </div>
+              <span style={{ display: "block", marginTop: 6, color: "#706671", fontSize: 13, lineHeight: 1.4 }}>{template.description}</span>
+            </button>
+          );
+        })}
       </div>
     </s-section>
 
     <s-section heading="Customise the look">
+      {isFreePlan && (
+        <s-banner tone="info">
+          Growth Plan: Advanced Design Studio tuning controls unlock on Growth ($49/month). <a href="/app/plans">View plans →</a>
+        </s-banner>
+      )}
       <s-color-field label="Brand accent colour" value={config.accentColor} onInput={event => { const accentColor = event.currentTarget.value; setConfig(current => ({ ...current, accentColor })); }} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12, marginTop: 12 }}>
         <label>Typography<select value={studio.typography} onChange={event => updateStudio({ typography: event.currentTarget.value as GiftoraStudio["typography"] })}><option value="serif">Refined serif</option><option value="sans">Clean sans serif</option></select></label>

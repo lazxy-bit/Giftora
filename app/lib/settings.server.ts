@@ -38,12 +38,21 @@ export async function ensureStorefrontSettings(admin: Admin, shop: string, input
   const config = parseConfig(input);
   const installation = await graphql(admin, `#graphql
     query GiftoraCurrentInstallationSettings {
+      shop { id }
       currentAppInstallation {
         id
         metafield(namespace: "giftora", key: "settings") { value }
       }
     }`);
   const expected = JSON.stringify(config);
+  const studioConfig = JSON.stringify({
+    activeTheme: config.studio.templateId,
+    colors: { accent: config.accentColor },
+    boxSizes: config.boxes,
+    ribbonOptions: config.designs,
+    allowCustomerRibbonChoice: config.designs.length > 1,
+    allowGiftMessage: config.cardMessage.enabled,
+  });
   let isCurrent = false;
   try { isCurrent = JSON.stringify(JSON.parse(installation.currentAppInstallation.metafield?.value || "null")) === expected; }
   catch { /* Replace a missing or invalid storefront configuration below. */ }
@@ -51,7 +60,12 @@ export async function ensureStorefrontSettings(admin: Admin, shop: string, input
     const result = await graphql(admin, `#graphql
       mutation GiftoraRepairStorefrontSettings($metafields: [MetafieldsSetInput!]!) {
         metafieldsSet(metafields: $metafields) { userErrors { field message } }
-      }`, { metafields: [{ ownerId: installation.currentAppInstallation.id, namespace: "giftora", key: "settings", type: "json", value: expected }] });
+      }`, {
+      metafields: [
+        { ownerId: installation.currentAppInstallation.id, namespace: "giftora", key: "settings", type: "json", value: expected },
+        { ownerId: installation.shop.id, namespace: "giftora", key: "studio_config", type: "json", value: studioConfig },
+      ],
+    });
     checkErrors(result.metafieldsSet);
   }
   await db.giftoraSettings.update({ where: { shop }, data: { syncedAt: new Date() } });
