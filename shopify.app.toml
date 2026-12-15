@@ -2,7 +2,7 @@
 
 client_id = "21d54b1f3c8fdab9e002feaa18960ef1"
 name = "Giftora"
-application_url = "giftora-749m.vercel.app"
+application_url = "https://giftora-749m.vercel.app"
 embedded = true
 
 [webhooks]
