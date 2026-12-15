@@ -410,3 +410,14 @@ textarea:focus {
 .giftora-plan-card:nth-child(3) {
   border-top: 4px solid #3d1546 !important;
 }
+
+/* Dashboard Hero: use the photographic gift-box background with left-edge plum vignette */
+.giftora-dashboard-hero {
+  background:
+    linear-gradient(90deg, rgba(36, 16, 45, 0.96) 0%, rgba(51, 19, 61, 0.85) 45%, rgba(51, 19, 61, 0.15) 100%),
+    url("/images/giftora-login-bg.png") right center / cover no-repeat !important;
+}
+
+.giftora-gift-art {
+  display: none !important;
+}
