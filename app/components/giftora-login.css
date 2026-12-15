@@ -140,7 +140,8 @@
 @media (max-width: 960px) { .giftora-login { grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr); } }
 @media (max-width: 720px) { .giftora-login { grid-template-columns: 1fr; }.giftora-login-card { width: min(100%, 420px); } }
 
-/* Reference layout: photographic left panel with the existing login form at right. */
+/* Previous photo treatment kept disabled; the current design follows the illustrated plum reference. */
+/*
 .giftora-login {
   grid-template-columns: minmax(0, 1.2fr) minmax(360px, .8fr);
   gap: 0;
@@ -210,5 +211,17 @@
   .giftora-login-story { min-height: 640px; }
   .giftora-login-benefits { grid-template-columns: 1fr; }
   .giftora-login-benefits > div { display: flex; align-items: center; }
+}
+
+*/
+/* Match the reference proportions on wide screens while keeping the mobile stack. */
+@media (min-width: 961px) {
+  .giftora-login { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(36px, 8.2vw, 148px); padding: clamp(22px, 4.9vh, 42px) 0; }
+  .giftora-login-story { min-height: min(740px, calc(100vh - 84px)); padding: 40px 28px 44px; }
+  .giftora-login-copy { margin: 18px 0 14px; }
+  .giftora-hero-art { flex: 0 0 238px; min-height: 238px; max-height: 238px; margin: 0 0 11px; }
+  .giftora-login-card { width: min(100%, 510px); padding: 40px; }
+  .giftora-login-emblem { width: 72px; height: 72px; margin-bottom: 20px; }
+  .giftora-login-card h2 { font-size: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { .giftora-login-story::before { animation: none !important; } }
