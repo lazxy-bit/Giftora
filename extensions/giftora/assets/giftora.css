@@ -63,3 +63,251 @@
 @media(max-width:600px){.giftora-panel{border-radius:19px}.giftora-builder,.giftora-setup-note{background:#fcfafc}}
 @media(prefers-reduced-motion:reduce){.giftora-choice,.giftora-design,.giftora-launch,.giftora-next,.giftora-back{transition:none}}
 .giftora-builder[data-giftora-floating="true"]{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+
+/* Centered Modal Viewport Enforcement & Pure-Code 3D Isometric Gift Box */
+.giftora-panel:not([open]) {
+  display: none !important;
+}
+
+.giftora-panel[open] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 92vw !important;
+  max-width: 960px !important;
+  max-height: 88vh !important;
+  overflow-y: auto !important;
+  margin: auto !important;
+  border-radius: 24px !important;
+  background: #FDFBF9 !important;
+  z-index: 2147483647 !important;
+  transform: none !important;
+}
+
+.giftora-panel::backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(20, 10, 25, 0.65) !important;
+  z-index: 2147483646 !important;
+}
+
+.giftora-3d-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 24px 16px 32px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #F6F1EB 0%, #EAE1D7 100%);
+  perspective: 1000px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.giftora-3d-pedestal {
+  position: absolute;
+  bottom: 18px;
+  width: 240px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(45, 16, 52, 0.22) 0%, transparent 72%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.giftora-3d-box-wrap {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(-16deg) rotateY(-28deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.giftora-3d-box-wrap.is-small { width: 112px; height: 84px; }
+.giftora-3d-box-wrap.is-medium { width: 138px; height: 102px; }
+.giftora-3d-box-wrap.is-large { width: 164px; height: 118px; }
+
+.giftora-3d-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  backface-visibility: hidden;
+}
+
+.giftora-3d-front {
+  transform: translateZ(56px);
+}
+
+.giftora-3d-right {
+  transform: rotateY(90deg) translateZ(56px);
+}
+
+.giftora-3d-back {
+  transform: rotateY(180deg) translateZ(56px);
+}
+
+.giftora-3d-left {
+  transform: rotateY(-90deg) translateZ(56px);
+}
+
+.giftora-3d-lid {
+  position: absolute;
+  top: -16px;
+  left: -6px;
+  width: calc(100% + 12px);
+  height: 24px;
+  border-radius: 6px;
+  transform: translateZ(58px);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.giftora-3d-box-wrap.is-open .giftora-3d-lid {
+  transform: translate3d(-115px, 68px, -18px) rotateZ(-22deg) rotateX(12deg);
+}
+
+.giftora-3d-tissue {
+  position: absolute;
+  inset: -14px 6px 24px;
+  pointer-events: none;
+  transform: translateZ(20px);
+}
+
+.giftora-3d-card-preview {
+  position: absolute;
+  right: -34px;
+  top: -22px;
+  width: 92px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #FFFDF9;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  box-shadow: 0 8px 18px rgba(45, 16, 52, 0.16);
+  font: italic 11px/1.3 Georgia, serif;
+  color: #48264f;
+  transform: translateZ(66px) rotate(6deg);
+}
+
+/* 5-Step 3D Visual Preview Layouts */
+.giftora-pedestal-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 24px 16px 20px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #F6F1EB 0%, #EAE1D7 100%);
+  margin-bottom: 16px;
+}
+
+.giftora-pedestal-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.giftora-pedestal-item.is-selected {
+  background: radial-gradient(circle at 50% 45%, rgba(230, 197, 100, 0.28), transparent 72%);
+}
+
+.giftora-selected-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #E6C564, #D4AF37);
+  color: #2D1034;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.giftora-step-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.giftora-iso-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  transform: rotateX(22deg) rotateZ(-8deg);
+  margin-top: 10px;
+}
+
+.giftora-iso-slot {
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
+  border: 1.5px dashed rgba(90, 33, 97, 0.3);
+  background: rgba(255, 255, 255, 0.72);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: #5A2161;
+  overflow: hidden;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+
+.giftora-iso-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.giftora-stationery-card {
+  padding: 20px;
+  border-radius: 14px;
+  background: #FFFDF9;
+  box-shadow: 0 12px 28px rgba(45, 16, 52, 0.1);
+  font-family: Georgia, "Playfair Display", cursive;
+  font-style: italic;
+  color: #2D1034;
+}
+
+.giftora-stationery-card.is-classic {
+  border: 2px solid #D4AF37;
+}
+
+.giftora-stationery-card.is-botanical {
+  border: 2px solid #9CB094;
+}
+
+.giftora-stationery-card.is-minimal {
+  border: 1px solid #D8D0DC;
+}
+
+.giftora-card-style-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.giftora-card-style-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #E6DDEA;
+  background: #fff;
+  color: #2D1034;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.giftora-card-style-pill.is-active {
+  border-color: #4A1954;
+  background: #F3EEF6;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .giftora-pedestal-trio,
+  .giftora-step-split {
+    grid-template-columns: 1fr;
+  }
+}

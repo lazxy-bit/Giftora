@@ -333,3 +333,68 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan); else scan();
   document.addEventListener("shopify:section:load", scan);
 })();
+
+/* Pure-Code 3D Isometric Gift Box Helper & Body-Mounted Modal Centering */
+(function () {
+  function getThemePalette(theme) {
+    const key = String(theme || "").toLowerCase();
+    if (key.includes("red")) {
+      return { box: "#7A1324", shadow: "#4E0A16", ribbon: "#D4AF37", highlight: "#F5E08E" };
+    }
+    if (key.includes("kraft") || key.includes("brown")) {
+      return { box: "#B88B5A", shadow: "#8F683E", ribbon: "#E5D3B3", highlight: "#FAF2E4" };
+    }
+    return { box: "#E8B4BC", shadow: "#C98E98", ribbon: "#DFC29B", highlight: "#F7E8D0" };
+  }
+
+  window.renderCode3DGiftBox = function renderCode3DGiftBox(opts) {
+    const size = String((opts && opts.size) || "medium").toLowerCase();
+    const sizeClass = size.includes("small") ? "is-small" : size.includes("large") ? "is-large" : "is-medium";
+    const isOpen = Boolean(opts && opts.isOpen);
+    const palette = getThemePalette(opts && opts.theme);
+    const cardText = (opts && opts.cardText) ? String(opts.cardText).slice(0, 60) : "with love";
+
+    const bowSvg = !isOpen
+      ? `<svg viewBox="0 0 120 46" style="position:absolute;top:-34px;left:50%;width:86px;transform:translateX(-50%) translateZ(62px);filter:drop-shadow(0 4px 6px rgba(0,0,0,0.22));pointer-events:none;">
+          <defs>
+            <linearGradient id="giftoraRibbonGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${palette.highlight}"/>
+              <stop offset="100%" stop-color="${palette.ribbon}"/>
+            </linearGradient>
+          </defs>
+          <path d="M58 26 C35 4, 10 10, 16 26 C22 38, 46 32, 58 26 Z" fill="url(#giftoraRibbonGrad)"/>
+          <path d="M62 26 C85 4, 110 10, 104 26 C98 38, 74 32, 62 26 Z" fill="url(#giftoraRibbonGrad)"/>
+          <circle cx="60" cy="26" r="7" fill="${palette.ribbon}"/>
+        </svg>`
+      : "";
+
+    const tissueSvg = isOpen
+      ? `<div class="giftora-3d-tissue">
+          <svg viewBox="0 0 140 60" style="width:100%;height:100%;">
+            <path d="M8 46 Q24 10 48 26 T92 18 T132 44 L126 56 L14 56 Z" fill="#FFFFFF" opacity="0.92"/>
+            <path d="M18 48 Q42 16 70 28 T122 44" fill="none" stroke="#EAE1D7" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="giftora-3d-card-preview">${cardText.replace(/</g, "&lt;")}</div>`
+      : "";
+
+    return `
+      <div class="giftora-3d-stage" aria-hidden="true">
+        <div class="giftora-3d-pedestal"></div>
+        <div class="giftora-3d-box-wrap ${sizeClass}${isOpen ? " is-open" : ""}">
+          ${tissueSvg}
+          <div class="giftora-3d-face giftora-3d-front" style="background:linear-gradient(135deg,${palette.box},${palette.shadow});">
+            <span style="position:absolute;left:43%;top:0;width:14%;height:100%;background:linear-gradient(90deg,${palette.ribbon},${palette.highlight},${palette.ribbon});"></span>
+          </div>
+          <div class="giftora-3d-face giftora-3d-right" style="background:${palette.shadow};"></div>
+          <div class="giftora-3d-face giftora-3d-left" style="background:${palette.box};"></div>
+          <div class="giftora-3d-lid" style="background:linear-gradient(135deg,${palette.box},${palette.shadow});box-shadow:0 6px 14px rgba(0,0,0,0.18);">
+            <span style="position:absolute;left:43%;top:0;width:14%;height:100%;background:linear-gradient(90deg,${palette.ribbon},${palette.highlight},${palette.ribbon});"></span>
+          </div>
+          ${bowSvg}
+        </div>
+      </div>
+    `;
+  };
+
+})();
