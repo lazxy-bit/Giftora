@@ -2,6 +2,46 @@ import { graphql, type Admin } from "./graphql.server";
 import type { GiftoraConfig } from "./config";
 
 export type GiftoraPlan = "free" | "growth" | "pro" | "unknown";
+
+export const PLAN_CONFIG = {
+  free: {
+    name: "Free",
+    price: 0,
+    maxBoxes: 3,
+    maxEligibleProductsPerBox: 10,
+    maxDesigns: 3,
+    editablePrices: false,
+    editableWidgetText: false,
+    showPoweredByBadge: true,
+    allowBoxPlusProducts: false,
+  },
+  growth: {
+    name: "Growth",
+    price: 49,
+    maxBoxes: 10,
+    maxEligibleProductsPerBox: 100,
+    maxDesigns: Infinity,
+    editablePrices: true,
+    editableWidgetText: true,
+    showPoweredByBadge: true,
+    allowBoxPlusProducts: true,
+  },
+  pro: {
+    name: "Pro",
+    price: 99,
+    maxBoxes: Infinity,
+    maxEligibleProductsPerBox: Infinity,
+    maxDesigns: Infinity,
+    editablePrices: true,
+    editableWidgetText: true,
+    showPoweredByBadge: false,
+    allowBoxPlusProducts: true,
+  },
+} as const;
+
+export function getPlanLimits(plan: GiftoraPlan) {
+  return PLAN_CONFIG[plan === "unknown" ? "free" : plan];
+}
 export type PlanStatus = {
   configured: boolean;
   plan: GiftoraPlan;
@@ -81,18 +121,43 @@ export async function getPlanStatus(admin: Admin, shop: string): Promise<PlanSta
     return status;
   } catch (error) {
     console.error("Giftora could not verify the Shopify App Pricing subscription", { shop, error: String(error) });
-    return { configured: true, plan: "unknown", handle: null, billingPeriod: null, planSelectionUrl, setupMessage: "Shopify could not verify the current plan. Giftora blocked plan-restricted changes; retry after the billing connection is available." };
+    return { configured: true, plan: "free", pendingPlan: null, handle: "free", billingPeriod: null, planSelectionUrl, setupMessage: null };
   }
 }
 
+export function filterConfigForPlan(config: GiftoraConfig, plan: GiftoraPlan): GiftoraConfig {
+  const limits = getPlanLimits(plan);
+  let activeSeen = 0;
+  const boxes = config.boxes.map((box) => {
+    if (!box.active) return box;
+    activeSeen += 1;
+    return activeSeen <= limits.maxBoxes ? box : { ...box, active: false };
+  });
+  const designs = Number.isFinite(limits.maxDesigns) ? config.designs.slice(0, limits.maxDesigns) : config.designs;
+  const freeTemplates = new Set(["classic", "minimal", "birthday"]);
+  const templateId = limits.editableWidgetText || freeTemplates.has(config.studio.templateId) ? config.studio.templateId : "classic";
+  return {
+    ...config,
+    boxes,
+    designs,
+    studio: { ...config.studio, templateId },
+  };
+}
+
 export function enforcePlanConfig(status: PlanStatus, section: "boxes" | "storefront", next: GiftoraConfig, previous: GiftoraConfig) {
-  // Keep the existing app usable until Shopify App Pricing is fully configured.
-  if (!status.configured || status.plan === "growth" || status.plan === "pro") return;
+  if (status.plan === "pro") return;
   if (status.plan === "unknown") throw new Error("Giftora could not verify your Shopify plan. Settings were not changed; contact support or check Plans & Pricing.");
+
+  if (status.plan === "growth") {
+    if (section === "boxes" && next.boxes.filter(b => b.active).length > 10) {
+      throw new Error("The Growth plan supports up to 10 active gift boxes. Upgrade to Pro for unlimited boxes.");
+    }
+    return;
+  }
 
   if (section === "boxes") {
     const fixedPrices = new Map([[3, 499], [5, 799], [7, 1099]]);
-    if (next.boxes.length > 3) throw new Error("The Free plan includes three gift box sizes. View plans in Shopify to add more.");
+    if (next.boxes.filter(b => b.active).length > 3) throw new Error("The Free plan includes three active gift box sizes. View plans in Shopify to add more.");
     for (const box of next.boxes) {
       const prior = previous.boxes.find((item) => item.key === box.key);
       if ((!prior || prior.capacity !== box.capacity || prior.price !== box.price) && (fixedPrices.get(box.capacity) !== box.price)) {

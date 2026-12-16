@@ -58,7 +58,7 @@
 .giftora-choice strong,.giftora-live-summary h4{color:#48264f}.giftora-choice .giftora-price,.giftora-product-price,.giftora-total{color:var(--giftora-accent)}
 .giftora-live-summary,.giftora-product-card{border-color:#e6ddea;border-radius:16px;background:#fff;box-shadow:0 7px 20px #39233f0b}.giftora-selected-item{border-color:#eee8f1}
 .giftora-variant,.giftora-input,.giftora-message-input{border-color:#ded4e3;border-radius:10px;background:#fff;color:#29252d}.giftora-builder button:focus-visible,.giftora-builder input:focus-visible,.giftora-builder textarea:focus-visible,.giftora-builder select:focus-visible{outline-color:#b99acb;box-shadow:0 0 0 3px #b99acb30}
-.giftora-launch,.giftora-next,.giftora-add-product{background:linear-gradient(110deg,#684477,#805c8e);box-shadow:0 8px 18px #68447722}.giftora-launch:hover,.giftora-next:not(:disabled):hover,.giftora-add-product:not(:disabled):hover{filter:saturate(1.08);transform:translateY(-1px);box-shadow:0 12px 24px #68447730}.giftora-back{border-color:#ded4e3;color:#48264f}.giftora-close,.giftora-remove{color:#684477}
+.giftora-launch,.giftora-next,.giftora-add-product{background:var(--giftora-accent,#684477);box-shadow:0 8px 18px #68447722}.giftora-launch:hover,.giftora-next:not(:disabled):hover,.giftora-add-product:not(:disabled):hover{filter:saturate(1.08);transform:translateY(-1px);box-shadow:0 12px 24px #68447730}.giftora-back{border-color:#ded4e3;color:#48264f}.giftora-close,.giftora-remove{color:#684477}
 .giftora-review dt{color:#48264f}.giftora-studio-banner img{border-radius:15px}
 @media(max-width:600px){.giftora-panel{border-radius:19px}.giftora-builder,.giftora-setup-note{background:#fcfafc}}
 @media(prefers-reduced-motion:reduce){.giftora-choice,.giftora-design,.giftora-launch,.giftora-next,.giftora-back{transition:none}}
@@ -310,4 +310,283 @@
   .giftora-step-split {
     grid-template-columns: 1fr;
   }
+}
+
+/* Step 1: Interactive 3D Scale Comparison Pedestal & Size Cards */
+.giftora-step1-pedestal {
+  position: relative;
+  padding: 28px 20px 18px;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(74, 25, 84, 0.08);
+  background: linear-gradient(180deg, #F6F1EB 0%, #E8DFD5 100%);
+  text-align: center;
+}
+
+.giftora-step1-stage {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 36px;
+  flex-wrap: wrap;
+}
+
+.giftora-pedestal-box-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 10px 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.giftora-pedestal-box-btn.is-selected {
+  transform: translateY(-4px) scale(1.04);
+}
+
+.giftora-pedestal-badge {
+  position: absolute;
+  top: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #E6C564, #D4AF37);
+  color: #2D1034;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.giftora-mini-3d {
+  position: relative;
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #E8B4BC, #C98E98);
+  box-shadow: 0 10px 20px rgba(45, 16, 52, 0.16);
+  transition: box-shadow 0.3s ease;
+}
+
+.giftora-pedestal-box-btn.is-selected .giftora-mini-3d {
+  box-shadow: 0 14px 32px rgba(212, 175, 55, 0.45);
+}
+
+.giftora-mini-3d.is-sm { width: 82px; height: 64px; }
+.giftora-mini-3d.is-md { width: 108px; height: 84px; }
+.giftora-mini-3d.is-lg { width: 134px; height: 104px; }
+
+.giftora-mini-lid {
+  position: absolute;
+  top: -8px;
+  left: -4px;
+  width: calc(100% + 8px);
+  height: 16px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #F0C4CB, #D69CA6);
+  box-shadow: 0 4px 8px rgba(45, 16, 52, 0.14);
+}
+
+.giftora-mini-ribbon-v {
+  position: absolute;
+  left: 42%;
+  top: -8px;
+  width: 16%;
+  height: calc(100% + 8px);
+  background: linear-gradient(90deg, #DFC29B, #F7E8D0, #DFC29B);
+}
+
+.giftora-mini-bow {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 54px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.giftora-pedestal-label {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #3D1546;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.giftora-step1-caption {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #5A2161;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.giftora-step1-card {
+  position: relative !important;
+  border: 1px solid #E6DFE8 !important;
+  background: #FFFFFF !important;
+}
+
+.giftora-step1-card.is-selected {
+  border: 2px solid #4A1954 !important;
+  background: #FCF9FD !important;
+}
+
+.giftora-step1-card strong {
+  font-family: Georgia, "Playfair Display", serif;
+  color: #3D1546;
+}
+
+.giftora-card-selected-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F4E6C3;
+  color: #5C4313;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Modal Top Spacing & True 3D Isometric Step 1 Boxes */
+.giftora-panel[open] {
+  padding: 32px 36px !important;
+}
+
+.giftora-step1-pedestal {
+  padding: 44px 24px 20px;
+  margin-bottom: 22px;
+  background: linear-gradient(180deg, #F6F1EB 0%, #E7DDD2 100%);
+}
+
+.giftora-pedestal-badge {
+  position: static;
+  margin-bottom: 14px;
+  background: #F4E6C3;
+  color: #5C4313;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+}
+
+.giftora-pedestal-box-btn {
+  padding: 8px 10px;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.giftora-pedestal-box-btn.is-selected {
+  filter: drop-shadow(0 0 18px rgba(212, 175, 55, 0.55));
+  transform: translateY(-4px);
+}
+
+.giftora-iso-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 92px;
+  perspective: 1100px;
+}
+
+.giftora-iso-stage.is-sm { transform: scale(0.76); }
+.giftora-iso-stage.is-md { transform: scale(1.0); }
+.giftora-iso-stage.is-lg { transform: scale(1.24); }
+
+.giftora-iso-cube {
+  position: relative;
+  width: 72px;
+  height: 58px;
+  transform-style: preserve-3d;
+  transform: rotateX(-22deg) rotateY(-32deg);
+  box-shadow: 0 18px 28px rgba(65, 35, 45, 0.18);
+}
+
+.giftora-iso-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.giftora-iso-front {
+  background: #EAB8C0;
+  transform: translateZ(36px);
+}
+
+.giftora-iso-right {
+  background: #C98E98;
+  transform: rotateY(90deg) translateZ(36px);
+}
+
+.giftora-iso-top {
+  height: 72px;
+  background: #F3C8CF;
+  transform: rotateX(90deg) translateZ(36px);
+}
+
+.giftora-iso-rib-v {
+  position: absolute;
+  left: 41%;
+  top: 0;
+  width: 18%;
+  height: 100%;
+  background: linear-gradient(90deg, #DFC29B, #F7E8D0, #DFC29B);
+}
+
+.giftora-iso-rib-h {
+  position: absolute;
+  top: 41%;
+  left: 0;
+  width: 100%;
+  height: 18%;
+  background: linear-gradient(180deg, #DFC29B, #F7E8D0, #DFC29B);
+}
+
+.giftora-iso-lid {
+  position: absolute;
+  top: -10px;
+  left: -4px;
+  width: 80px;
+  height: 18px;
+  transform-style: preserve-3d;
+}
+
+.giftora-iso-lid-top {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, #F5CFD5, #EAB8C0);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  transform: rotateX(90deg) translateZ(40px);
+}
+
+.giftora-iso-lid-front {
+  position: absolute;
+  width: 80px;
+  height: 18px;
+  background: #EEBFC7;
+  transform: translateZ(40px);
+}
+
+.giftora-iso-lid-right {
+  position: absolute;
+  width: 80px;
+  height: 18px;
+  background: #CE939D;
+  transform: rotateY(90deg) translateZ(40px);
+}
+
+.giftora-iso-bow {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  width: 56px;
+  transform: translateX(-50%) translateZ(42px);
+  pointer-events: none;
 }

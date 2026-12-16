@@ -108,24 +108,43 @@
       });
     }
     function chooseBox() {
+      const selectBox = item => {
+        if (units() > item.capacity) { say(`Remove ${units() - item.capacity} item(s) before choosing this smaller box.`); return; }
+        const disallowed = state.items.find(selected => {
+          const product = config.eligibleProducts.find(candidate => candidate.handle === selected.handle);
+          return !product || !allowsBox(product, item.key);
+        });
+        if (disallowed) { say(`Remove ${disallowed.title}; it is not allowed in the ${item.name} box.`); return; }
+        state.box = item.key; save(); render();
+      };
+
+      if (activeBoxes.length) {
+        const pedestal = el("div", "giftora-step1-pedestal");
+        const step1Img = root.dataset.step1Image;
+        if (step1Img) {
+          const img = document.createElement("img");
+          img.src = step1Img;
+          img.alt = "Small, Medium, and Large Giftora boxes";
+          img.style.cssText = "width:100%;max-height:220px;object-fit:contain;display:block;margin:0 auto 12px;border-radius:12px;";
+          pedestal.append(img);
+        }
+        const caption = el("div", "giftora-step1-caption", "Interactive Scale Preview · Choose your capacity");
+        pedestal.append(caption);
+        content.append(pedestal);
+      }
+
       const grid = el("div", "giftora-choice-grid");
       if (!activeBoxes.length) grid.append(el("p", "giftora-empty", "No box sizes are currently available. Please check back soon."));
       activeBoxes.forEach(item => {
-        const button = el("button", `giftora-choice ${item.key === state.box ? "is-selected" : ""}`);
-        button.type = "button"; button.setAttribute("aria-pressed", String(item.key === state.box));
+        const isSelected = item.key === state.box;
+        const button = el("button", `giftora-choice giftora-step1-card ${isSelected ? "is-selected" : ""}`);
+        button.type = "button"; button.setAttribute("aria-pressed", String(isSelected));
+        if (isSelected) button.append(el("span", "giftora-card-selected-badge", "✦ Selected"));
         image(button, item.imageUrl, "giftora-box-image");
         button.append(el("strong", "", item.name), el("span", "", `Holds ${item.capacity} items`));
         if (item.description) button.append(el("span", "giftora-box-description", item.description));
         button.append(el("span", "giftora-price", money(Number(item.price), currency)));
-        button.addEventListener("click", () => {
-          if (units() > item.capacity) { say(`Remove ${units() - item.capacity} item(s) before choosing this smaller box.`); return; }
-          const disallowed = state.items.find(selected => {
-            const product = config.eligibleProducts.find(candidate => candidate.handle === selected.handle);
-            return !product || !allowsBox(product, item.key);
-          });
-          if (disallowed) { say(`Remove ${disallowed.title}; it is not allowed in the ${item.name} box.`); return; }
-          state.box = item.key; save(); render();
-        });
+        button.addEventListener("click", () => selectBox(item));
         grid.append(button);
       });
       content.append(grid);
@@ -255,7 +274,19 @@
       content.append(list);
     }
     function render() {
+      panel.scrollTop = 0;
       content.replaceChildren(); content.append(el("h3", "giftora-step-title", steps[state.step]));
+      if (state.step > 0 && typeof window.renderCode3DGiftBox === "function") {
+        const stageWrap = document.createElement("div");
+        stageWrap.innerHTML = window.renderCode3DGiftBox({
+          size: box()?.name || "medium",
+          theme: design()?.name || "Pastel Pink",
+          isOpen: state.step > 0,
+          items: state.items,
+          cardText: state.message || (state.recipient ? `Dear ${state.recipient},` : "with love"),
+        });
+        content.append(stageWrap);
+      }
       if (state.step === 0) chooseBox(); else if (state.step === 1) chooseDesign(); else if (state.step === 2) fillBox(); else if (state.step === 3) messageStep(); else review();
       renderSteps(); updateNav();
     }

@@ -17,7 +17,7 @@ Renders the shared Giftora builder markup for the app block and floating app emb
   {% assign giftora_launch_label = giftora_settings.launchLabel | default: block_settings.launch_text %}
 {% endif %}
 {% assign giftora_button_label = giftora_settings.buttonLabel | default: block_settings.button_text %}
-{% assign giftora_accent = giftora_settings.accentColor | default: block_settings.accent %}
+{% assign giftora_accent = block_settings.accent | default: giftora_settings.accentColor %}
 <div class="giftora-builder{% if floating %} giftora-builder--floating giftora-builder--{{ position | default: 'bottom-right' | escape }}{% endif %}" data-giftora-builder{% if floating %} data-giftora-floating="true"{% endif %}
   data-shop="{{ shop_domain | escape }}"
   data-currency="{{ currency | escape }}"
@@ -27,6 +27,7 @@ Renders the shared Giftora builder markup for the app block and floating app emb
   data-subheading="{{ giftora_subheading | escape }}"
   data-launch-label="{{ giftora_launch_label | escape }}"
   data-button-text="{{ giftora_button_label | escape }}"
+  data-step1-image="{{ 'step1-boxes.png' | asset_url }}"
   style="--giftora-accent: {{ giftora_accent }}"
   {{ block_attributes }}>
   {% unless floating %}

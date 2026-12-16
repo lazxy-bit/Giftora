@@ -5,13 +5,14 @@ import { authenticate } from "../shopify.server";
 
 export async function loader({ request }: LoaderFunctionArgs) {
   const { session, admin } = await authenticate.admin(request);
-  return { status: await getPlanStatus(admin, session.shop) };
+  const isProd = process.env.NODE_ENV === "production";
+  return { status: await getPlanStatus(admin, session.shop), isProd };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
   const { session, admin } = await authenticate.admin(request);
   const status = await getPlanStatus(admin, session.shop);
-  if (!status.configured) {
+  if (!status.configured && process.env.NODE_ENV !== "production") {
     const formData = await request.formData();
     const target = formData.get("plan");
     if (target === "free" || target === "growth" || target === "pro") {
@@ -22,87 +23,159 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function PlansPage() {
-  const { status } = useLoaderData<typeof loader>();
+  const { status, isProd } = useLoaderData<typeof loader>();
   const fetcher = useFetcher<typeof action>();
   const activePlan: "free" | "growth" | "pro" = status.plan === "unknown" ? "free" : status.plan;
   const pendingPlan = status.pendingPlan || null;
   const planLabel = activePlan === "free" ? "Free" : activePlan === "growth" ? "Growth" : "Pro";
 
   function handlePlanChange(targetPlan: GiftoraPlan) {
-    if (status.configured && status.planSelectionUrl) {
+    if (status.planSelectionUrl && (status.configured || isProd)) {
       window.open(status.planSelectionUrl, "_top");
       return;
     }
-    fetcher.submit({ plan: targetPlan }, { method: "post" });
+    if (!isProd) {
+      fetcher.submit({ plan: targetPlan }, { method: "post" });
+    }
   }
 
-  return <s-page heading="Plans & Pricing">
-    <s-section heading="Your Giftora plan">
-      <s-banner tone="success">✓ Active Plan: {planLabel}{status.billingPeriod ? ` · ${status.billingPeriod.toLowerCase()}` : ""}{!status.configured ? " (Local Dev/Demo mode)" : ""}</s-banner>
-      {status.planSelectionUrl && status.configured && (
-        <p><a href={status.planSelectionUrl} target="_top" rel="noreferrer">View or change plans in Shopify</a>. Shopify hosts plan selection and charge approval.</p>
-      )}
-      {!status.configured && (
-        <p style={{ marginTop: 8, fontSize: 13, color: "#6E5673" }}>Shopify App Pricing is not configured in this local environment. Use the buttons below to test switching between Free, Growth, and Pro.</p>
-      )}
-    </s-section>
+  const plans = [
+    {
+      id: "free" as const,
+      name: "Free",
+      price: "$0",
+      tagline: "Start offering gift boxes",
+      features: [
+        "3 boxes with fixed box prices",
+        "Fixed price mode only",
+        "Up to 10 eligible products per box",
+        "Free gift templates & 3 designs",
+        "\"Powered by Giftora\" badge shown",
+      ],
+    },
+    {
+      id: "growth" as const,
+      name: "Growth",
+      price: "$49",
+      recommended: true,
+      tagline: "Grow gifting revenue",
+      features: [
+        "Up to 10 boxes, editable names & prices",
+        "Fixed price or box + product prices",
+        "Up to 100 eligible products per box",
+        "Free + Growth templates & all designs",
+        "Editable widget text & accent colour",
+      ],
+    },
+    {
+      id: "pro" as const,
+      name: "Pro",
+      price: "$99",
+      tagline: "Scale without limits",
+      features: [
+        "Everything in Growth",
+        "Unlimited boxes & eligible products",
+        "All gift templates unlocked",
+        "\"Powered by Giftora\" badge removed",
+        "Priority support",
+      ],
+    },
+  ];
 
-    <s-section heading="Available Giftora features">
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))", gap: 16 }}>
-        <article className="giftora-plan-card" style={cardStyle}>
-          <h3 style={titleStyle}>Free <span style={priceStyle}>$0/month</span></h3>
-          <p>Three box sizes with preset capacities and prices, eligible product selection, and the Classic, Minimal, and Birthday themes.</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 12 }}>
-            {activePlan === "free" ? (
-              <s-badge tone="success">✓ Active Plan</s-badge>
-            ) : (
-              <s-button variant="secondary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange("free")}>Downgrade to Free</s-button>
-            )}
-            {pendingPlan === "free" && <s-badge tone="warning">Scheduled for next billing cycle</s-badge>}
+  const tierOrder = { free: 0, growth: 1, pro: 2 };
+
+  return (
+    <s-page heading="Choose your Giftora plan">
+      <s-section heading="Current plan">
+        <s-banner tone="success">
+          ✓ Active Plan: {planLabel}
+          {status.billingPeriod ? ` · ${status.billingPeriod.toLowerCase()}` : ""}
+          {!status.configured && !isProd ? " (Local Dev/Demo mode)" : ""}
+        </s-banner>
+      </s-section>
+
+      <s-section heading="Plans">
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
+          {plans.map((p) => {
+            const isCurrent = activePlan === p.id;
+            const isDowngrade = tierOrder[p.id] < tierOrder[activePlan];
+            return (
+              <article
+                key={p.id}
+                className="giftora-plan-card"
+                style={{
+                  border: isCurrent ? "2px solid #D4AF37" : "1px solid #E6DDEA",
+                  borderRadius: 16,
+                  padding: 20,
+                  background: "#FCFAFC",
+                  color: "#29252D",
+                  boxShadow: isCurrent ? "0 10px 28px rgba(212, 175, 55, 0.16)" : "0 6px 22px #39233f0b",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                }}
+              >
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                    <h3 style={{ margin: 0, font: "500 22px Georgia, serif", color: "#2D1034" }}>{p.name}</h3>
+                    {p.recommended && <s-badge tone="info">Recommended</s-badge>}
+                  </div>
+                  <p style={{ margin: "6px 0 4px", fontSize: 22, fontWeight: 700, color: "#3D1546" }}>
+                    {p.price} <span style={{ fontSize: 13, fontWeight: 400, color: "#6E5673" }}>/ month</span>
+                  </p>
+                  <p style={{ margin: "0 0 14px", fontSize: 13, color: "#6E5673" }}>{p.tagline}</p>
+                  <ul style={{ margin: "0 0 16px", paddingLeft: 18, fontSize: 13, lineHeight: 1.7 }}>
+                    {p.features.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  {isDowngrade && (
+                    <p style={{ margin: "0 0 8px", fontSize: 11, color: "#8A5A00" }}>
+                      ⚠ Extra boxes and products are hidden, not deleted.
+                    </p>
+                  )}
+                  {isCurrent ? (
+                    <s-button variant="secondary" disabled>Current plan</s-button>
+                  ) : isDowngrade ? (
+                    <s-button variant="secondary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange(p.id)}>
+                      Downgrade
+                    </s-button>
+                  ) : (
+                    <s-button variant="primary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange(p.id)}>
+                      Upgrade
+                    </s-button>
+                  )}
+                  {pendingPlan === p.id && (
+                    <div style={{ marginTop: 8 }}>
+                      <s-badge tone="warning">Scheduled for next billing cycle</s-badge>
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </s-section>
+
+      <s-section heading="Frequently asked questions">
+        <div style={{ display: "grid", gap: 12 }}>
+          <div>
+            <strong>How does cancelling work?</strong>
+            <p style={{ margin: "4px 0 0", color: "#6E5673", fontSize: 13 }}>
+              You can cancel or change your plan anytime from Shopify&apos;s plan page. Your current plan stays active until the end of the billing cycle.
+            </p>
           </div>
-        </article>
-
-        <article className="giftora-plan-card" style={cardStyle}>
-          <h3 style={titleStyle}>Growth <span style={priceStyle}>$49/month</span></h3>
-          <p>Up to 20 box sizes, editable box prices and capacities, all 10 existing themes, and the full Design Studio controls.</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 12 }}>
-            {activePlan === "growth" ? (
-              <s-badge tone="success">✓ Active Plan</s-badge>
-            ) : activePlan === "free" ? (
-              <s-button variant="primary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange("growth")}>Upgrade to Growth</s-button>
-            ) : (
-              <s-button variant="secondary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange("growth")}>Downgrade to Growth</s-button>
-            )}
-            {pendingPlan === "growth" && <s-badge tone="warning">Scheduled for next billing cycle</s-badge>}
+          <div>
+            <strong>What happens after a downgrade?</strong>
+            <p style={{ margin: "4px 0 0", color: "#6E5673", fontSize: 13 }}>
+              Extra boxes, eligible products, locked templates, and custom widget text or colours are hidden—never deleted. Upgrading again restores everything.
+            </p>
           </div>
-        </article>
-
-        <article className="giftora-plan-card" style={cardStyle}>
-          <h3 style={titleStyle}>Pro <span style={priceStyle}>$99/month</span></h3>
-          <p>Up to 20 box sizes, custom font upload, branding-removal setting, and all 10 Design Studio themes.</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 12 }}>
-            {activePlan === "pro" ? (
-              <s-badge tone="success">✓ Active Plan</s-badge>
-            ) : (
-              <s-button variant="primary" disabled={fetcher.state !== "idle"} onClick={() => handlePlanChange("pro")}>Upgrade to Pro</s-button>
-            )}
-            {pendingPlan === "pro" && <s-badge tone="warning">Scheduled for next billing cycle</s-badge>}
-          </div>
-        </article>
-      </div>
-    </s-section>
-
-    {!status.configured && <s-section heading="Connect Shopify App Pricing">
-      <s-paragraph>First publish the plans in the Partner Dashboard using Shopify App Pricing. Then configure a Partner API client with Manage apps access and add these server-side environment variables:</s-paragraph>
-      <ul>
-        <li><code>SHOPIFY_PARTNER_ORG_ID</code>, <code>SHOPIFY_PARTNER_API_ACCESS_TOKEN</code>, and <code>SHOPIFY_APP_GID</code></li>
-        <li><code>SHOPIFY_APP_HANDLE</code>, <code>SHOPIFY_GROWTH_PLAN_HANDLE</code>, and <code>SHOPIFY_PRO_PLAN_HANDLE</code></li>
-      </ul>
-      <s-paragraph>Plan handles must match the published Shopify plan handles.</s-paragraph>
-    </s-section>}
-  </s-page>;
+        </div>
+      </s-section>
+    </s-page>
+  );
 }
-
-const cardStyle = { border: "1px solid #e6ddea", borderRadius: 16, padding: 20, background: "#FCFAFC", color: "#29252D", boxShadow: "0 6px 22px #39233f0b" };
-const titleStyle = { display: "flex", flexWrap: "wrap" as const, justifyContent: "space-between", gap: 10, font: "500 22px Georgia,serif", marginTop: 0 };
-const priceStyle = { font: "500 15px system-ui,sans-serif", color: "#684477" };
