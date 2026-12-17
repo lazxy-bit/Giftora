@@ -20,7 +20,7 @@ export default function App() {
     <AppProvider apiKey={apiKey} polarisUrl="https://cdn.shopify.com/shopifycloud/polaris-2.js">
       <NavMenu>
         <a href="/app">Dashboard</a>
-        <a href="/app/box-sizes">Gift Boxes</a>
+        <a href="/app/box-sizes">Box Size</a>
         <a href="/app/storefront">Design Studio</a>
         <a href="/app/general">Settings</a>
         <a href="/app/plans">Plans &amp; Pricing</a>

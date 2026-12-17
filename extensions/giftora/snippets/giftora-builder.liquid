@@ -28,6 +28,7 @@ Renders the shared Giftora builder markup for the app block and floating app emb
   data-launch-label="{{ giftora_launch_label | escape }}"
   data-button-text="{{ giftora_button_label | escape }}"
   data-step1-image="{{ 'step1-boxes.png' | asset_url }}"
+  data-occasions="{{ shop.metafields.giftora.enabled_occasions.value | json | escape }}"
   style="--giftora-accent: {{ giftora_accent }}"
   {{ block_attributes }}>
   {% unless floating %}

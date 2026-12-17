@@ -82,8 +82,24 @@ export default function StorefrontPublishPage() {
   }
 
   const isFreePlan = data.planStatus.plan !== "growth" && data.planStatus.plan !== "pro";
+  const isProPlan = data.planStatus.plan === "pro";
   const freeTemplates = new Set(["classic", "minimal", "birthday"]);
   const [upgradePrompt, setUpgradePrompt] = useState(false);
+  const [enabledOccasions, setEnabledOccasions] = useState<string[]>(["everyday"]);
+
+  const occasionCatalog = [
+    { id: "everyday", name: "Normal / Everyday", tier: "free" as const },
+    { id: "birthday", name: "Birthday", tier: "growth" as const },
+    { id: "thank-you", name: "Thank You", tier: "growth" as const },
+    { id: "self-care", name: "Self-care", tier: "growth" as const },
+    { id: "diwali", name: "Diwali", tier: "growth" as const },
+    { id: "wedding", name: "Wedding", tier: "growth" as const },
+    { id: "festive-hamper", name: "Festive Hamper", tier: "growth" as const },
+    { id: "corporate", name: "Corporate Gifting", tier: "pro" as const },
+    { id: "anniversary", name: "Anniversary Luxe", tier: "pro" as const },
+    { id: "baby-shower", name: "Baby Shower", tier: "pro" as const },
+    { id: "luxury-hamper", name: "Luxury Hamper", tier: "pro" as const },
+  ];
 
   function selectTemplate(templateId: GiftoraTemplateId) {
     if (isFreePlan && !freeTemplates.has(templateId)) {
@@ -121,6 +137,38 @@ export default function StorefrontPublishPage() {
               </div>
               <span style={{ display: "block", marginTop: 6, color: "#706671", fontSize: 13, lineHeight: 1.4 }}>{template.description}</span>
             </button>
+          );
+        })}
+      </div>
+    </s-section>
+
+    <s-section heading="Customer Occasions & Themes">
+      <s-paragraph>Choose which occasions shoppers can pick when building a box on the storefront.</s-paragraph>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
+        {occasionCatalog.map(occ => {
+          const locked = (occ.tier === "growth" && isFreePlan) || (occ.tier === "pro" && !isProPlan);
+          const active = !locked && enabledOccasions.includes(occ.id);
+          return (
+            <div key={occ.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, border: "1px solid #E6DDEA", background: locked ? "#FAF7FC" : "#FFFFFF" }}>
+              <div>
+                <strong style={{ fontSize: 13, color: "#2D1034", display: "block" }}>{occ.name}</strong>
+                {locked ? (
+                  <a href="/app/plans" style={{ fontSize: 11, color: "#7c5c10", textDecoration: "none", fontWeight: 600 }}>🔒 Upgrade to {occ.tier === "growth" ? "Growth" : "Pro"}</a>
+                ) : (
+                  <span style={{ fontSize: 11, color: "#6E5673" }}>{active ? "Visible to customers" : "Hidden"}</span>
+                )}
+              </div>
+              <input
+                type="checkbox"
+                checked={active}
+                disabled={locked}
+                aria-label={`Toggle ${occ.name}`}
+                onChange={() => {
+                  if (locked) return;
+                  setEnabledOccasions(prev => prev.includes(occ.id) ? prev.filter(id => id !== occ.id) : [...prev, occ.id]);
+                }}
+              />
+            </div>
           );
         })}
       </div>

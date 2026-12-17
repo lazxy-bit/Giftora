@@ -120,27 +120,6 @@ export default function BoxSizesPage() {
   const boxLimit = plan === "pro" ? Infinity : plan === "growth" ? 10 : 3;
   const atLimit = config.boxes.length >= boxLimit;
   const [visibilityWarning, setVisibilityWarning] = useState<string | null>(null);
-  const [templateUpgradePrompt, setTemplateUpgradePrompt] = useState<{ name: string; requiredPlan: string } | null>(null);
-
-  const boxTemplates = [
-    { id: "everyday", name: "Everyday", capacity: 3, price: 499, tier: "free" as const, description: "Classic everyday gift box." },
-    { id: "birthday", name: "Birthday", capacity: 5, price: 799, tier: "free" as const, description: "Celebration-ready birthday box." },
-    { id: "thank-you", name: "Thank You", capacity: 3, price: 499, tier: "free" as const, description: "Thoughtful thank-you gift." },
-    { id: "diwali", name: "Diwali", capacity: 5, price: 899, tier: "growth" as const, description: "Festive Diwali gifting." },
-    { id: "wedding", name: "Wedding", capacity: 7, price: 1299, tier: "growth" as const, description: "Wedding keepsake hamper." },
-    { id: "festive-hamper", name: "Festive Hamper", capacity: 7, price: 1199, tier: "growth" as const, description: "Curated holiday hamper." },
-    { id: "self-care", name: "Self-care", capacity: 5, price: 799, tier: "growth" as const, description: "Relaxing self-care collection." },
-    { id: "corporate", name: "Corporate Gifting", capacity: 7, price: 1499, tier: "pro" as const, description: "Executive client gifting." },
-    { id: "anniversary", name: "Anniversary Luxe", capacity: 5, price: 999, tier: "pro" as const, description: "Luxury anniversary box." },
-    { id: "baby-shower", name: "Baby Shower", capacity: 5, price: 899, tier: "pro" as const, description: "Sweet baby shower box." },
-    { id: "luxury-hamper", name: "Luxury Hamper", capacity: 7, price: 1599, tier: "pro" as const, description: "Grand luxury hamper." },
-  ];
-
-  function isTemplateLocked(tier: "free" | "growth" | "pro") {
-    if (tier === "free") return false;
-    if (tier === "growth") return plan === "free";
-    return plan !== "pro";
-  }
 
   function toggleBoxVisibility(boxKey: string) {
     const target = config.boxes.find(b => b.key === boxKey);
@@ -186,9 +165,9 @@ export default function BoxSizesPage() {
           return <div key={box.key} className="giftora-box-admin-card"><s-section heading={box.name}>
             <s-stack gap="base">
               {box.imageUrl ? (
-                <s-image src={box.imageUrl} alt={box.name} aspectRatio="16/9" objectFit="cover" />
+                <s-image src={box.imageUrl} alt={box.name} aspectRatio="1/1" objectFit="cover" />
               ) : (
-                <div style={{ height: 84, borderRadius: 12, background: "linear-gradient(135deg, #33133D, #5A2161)", display: "flex", alignItems: "center", justifyContent: "center", color: "#E6C564", fontFamily: "Georgia, serif", fontSize: 16 }}>
+                <div style={{ width: 84, height: 84, borderRadius: 12, background: "linear-gradient(135deg, #33133D, #5A2161)", display: "flex", alignItems: "center", justifyContent: "center", color: "#E6C564", fontFamily: "Georgia, serif", fontSize: 14, textAlign: "center", padding: 6 }}>
                   {box.name}
                 </div>
               )}
@@ -211,54 +190,6 @@ export default function BoxSizesPage() {
           </s-section></div>;
         })}
       </s-stack>
-    </s-section>
-
-    <s-section heading="Start from a template">
-      <s-paragraph>Pick a template to pre-fill a new box with its name, size, and price.</s-paragraph>
-      {templateUpgradePrompt && (
-        <s-banner tone="warning">
-          The <strong>{templateUpgradePrompt.name}</strong> template requires the <strong>{templateUpgradePrompt.requiredPlan}</strong> plan. <Link to="/app/plans">Upgrade in Plans &amp; Pricing →</Link>
-        </s-banner>
-      )}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))", gap: 10 }}>
-        {boxTemplates.map(tpl => {
-          const locked = isTemplateLocked(tpl.tier);
-          return (
-            <button
-              key={tpl.id}
-              type="button"
-              onClick={() => {
-                if (locked) {
-                  setTemplateUpgradePrompt({ name: tpl.name, requiredPlan: tpl.tier === "growth" ? "Growth" : "Pro" });
-                  return;
-                }
-                setTemplateUpgradePrompt(null);
-                setEditing({
-                  key: null,
-                  draft: { name: tpl.name, capacity: tpl.capacity, price: tpl.price, variantId: "", active: true, imageUrl: "", description: tpl.description },
-                });
-              }}
-              style={{
-                textAlign: "left",
-                padding: "12px 14px",
-                borderRadius: 12,
-                border: "1px solid #E6DDEA",
-                background: locked ? "#FAF7FC" : "#FFFFFF",
-                cursor: "pointer",
-                opacity: locked ? 0.85 : 1,
-              }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                <strong style={{ fontSize: 13, color: "#2D1034" }}>{tpl.name}</strong>
-                {locked && <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 999, background: "rgba(230, 197, 100, 0.25)", color: "#5C4313" }}>🔒 {tpl.tier === "growth" ? "Growth" : "Pro"}</span>}
-              </div>
-              <div style={{ fontSize: 11, color: "#6E5673", marginTop: 4 }}>
-                {tpl.capacity} items · {new Intl.NumberFormat(undefined, { style: "currency", currency: data.currency }).format(tpl.price)}
-              </div>
-            </button>
-          );
-        })}
-      </div>
     </s-section>
 
     <s-section heading="Gift Box product and variants">

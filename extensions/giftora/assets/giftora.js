@@ -118,21 +118,6 @@
         state.box = item.key; save(); render();
       };
 
-      if (activeBoxes.length) {
-        const pedestal = el("div", "giftora-step1-pedestal");
-        const step1Img = root.dataset.step1Image;
-        if (step1Img) {
-          const img = document.createElement("img");
-          img.src = step1Img;
-          img.alt = "Small, Medium, and Large Giftora boxes";
-          img.style.cssText = "width:100%;max-height:220px;object-fit:contain;display:block;margin:0 auto 12px;border-radius:12px;";
-          pedestal.append(img);
-        }
-        const caption = el("div", "giftora-step1-caption", "Interactive Scale Preview · Choose your capacity");
-        pedestal.append(caption);
-        content.append(pedestal);
-      }
-
       const grid = el("div", "giftora-choice-grid");
       if (!activeBoxes.length) grid.append(el("p", "giftora-empty", "No box sizes are currently available. Please check back soon."));
       activeBoxes.forEach(item => {
@@ -154,7 +139,37 @@
         content.append(notice);
       }
     }
+    let occasions = ["Normal / Everyday"];
+    try {
+      const parsedOcc = JSON.parse(root.dataset.occasions || "null");
+      if (Array.isArray(parsedOcc) && parsedOcc.length) occasions = parsedOcc;
+    } catch { /* Use default Normal / Everyday */ }
+    if (!state.occasion || !occasions.includes(state.occasion)) state.occasion = occasions[0];
+
+    function occasionPlaceholder(occ) {
+      const key = String(occ || "").toLowerCase();
+      if (key.includes("birthday")) return "Wishing you a wonderful birthday...";
+      if (key.includes("diwali")) return "With warm Diwali wishes...";
+      if (key.includes("wedding")) return "Wishing you a lifetime of love and joy...";
+      if (key.includes("thank")) return "Thank you so much for everything...";
+      if (key.includes("anniversary")) return "Happy Anniversary! Wishing you many more...";
+      if (key.includes("baby")) return "Welcome little one! Sending warmest wishes...";
+      return "A little something special for you...";
+    }
+
     function chooseDesign() {
+      const occWrap = el("div", "giftora-occasion-wrap");
+      occWrap.style.cssText = "margin-bottom:14px;";
+      occWrap.append(el("p", "giftora-occasion-label", "What's the occasion?"));
+      const occPills = el("div", "giftora-card-style-pills");
+      occasions.forEach(occ => {
+        const pill = el("button", `giftora-card-style-pill${state.occasion === occ ? " is-active" : ""}`, occ);
+        pill.type = "button";
+        pill.addEventListener("click", () => { state.occasion = occ; save(); render(); });
+        occPills.append(pill);
+      });
+      occWrap.append(occPills);
+      content.append(occWrap);
       const preview = el("div", "giftora-box-preview");
       preview.style.setProperty("--giftora-box-color", design().color); image(preview, design().imageUrl || studio.artworkImageUrl, "giftora-design-image"); content.append(preview);
       const grid = el("div", "giftora-design-grid");
@@ -204,7 +219,7 @@
       loadProducts().then(products => {
         if (state.step !== 2 || !root.isConnected) return;
         grid.replaceChildren();
-        const permitted = config.eligibleProducts.filter(item => allowsBox(item, box().key));
+        const permitted = config.eligibleProducts.filter(item => item.id !== config.giftBoxProductId && item.handle !== "gift-box" && allowsBox(item, box().key));
         const permittedHandles = new Set(permitted.map(item => item.handle));
         const visibleProducts = products.filter(product => permittedHandles.has(product.handle));
         if (!visibleProducts.length) { grid.append(el("p", "giftora-empty", `No eligible products are configured for the ${box().name} box.`)); return; }
