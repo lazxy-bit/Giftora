@@ -65,16 +65,13 @@ test("builder modal requires a full box, enforces unit limits, and posts real ca
   const cart = f.calls.find(call => call.url === "/cart/add.js");
   assert.ok(cart);
   const payload = JSON.parse(cart.options.body);
-  assert.equal(payload.items.length, 2);
+  assert.equal(payload.items.length, 1);
   assert.equal(payload.items[0].id, "500");
   assert.equal(payload.items[0].quantity, 1);
   assert.equal(payload.items[0].properties.Design, "Red & Gold");
   assert.equal(payload.items[0].properties["Item 1"], "Gift candle");
   assert.equal(payload.items[0].properties._item_ids, "11");
   assert.equal(payload.items[0].properties["Card message"], "Happy birthday!");
-  assert.equal(payload.items[1].id, "11");
-  assert.equal(payload.items[1].quantity, 1);
-  assert.equal(payload.items[1].properties._giftora_component, "gift_item");
   assert.equal(f.w.localStorage.getItem("giftora:builder:v3:demo.myshopify.com:INR"), null);
   f.dom.window.close();
 });

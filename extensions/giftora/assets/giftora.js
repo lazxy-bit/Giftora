@@ -170,8 +170,9 @@
       });
       occWrap.append(occPills);
       content.append(occWrap);
-      const preview = el("div", "giftora-box-preview");
-      preview.style.setProperty("--giftora-box-color", design().color); image(preview, design().imageUrl || studio.artworkImageUrl, "giftora-design-image"); content.append(preview);
+      const summaryPill = el("p", "giftora-design-summary", `${state.occasion} · ${design().name}`);
+      summaryPill.style.cssText = "display:inline-block;margin:0 0 12px;padding:4px 12px;border-radius:999px;background:#F3EEF6;color:#48264F;font-size:12px;font-weight:600;";
+      content.append(summaryPill);
       const grid = el("div", "giftora-design-grid");
       designs.forEach(item => {
         const button = el("button", `giftora-design ${item.id === state.design ? "is-selected" : ""}`);
@@ -304,6 +305,7 @@
       }
       if (state.step === 0) chooseBox(); else if (state.step === 1) chooseDesign(); else if (state.step === 2) fillBox(); else if (state.step === 3) messageStep(); else review();
       renderSteps(); updateNav();
+      say(`Step ${state.step + 1} of ${steps.length}: ${steps[state.step]}.`);
     }
     async function addToCart() {
       const chosenBox = box();
@@ -350,7 +352,6 @@
         const bundleId = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         const items = [
           { id: String(chosenBox.variantId), quantity: 1, properties: { ...properties, _giftora_bundle: bundleId } },
-          ...state.items.map(item => ({ id: String(item.variantId), quantity: item.quantity, properties: { _giftora_bundle: bundleId, _giftora_component: "gift_item" } })),
         ];
         const response = await fetch(`${base}cart/add.js`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ items }) });
         let result = {};

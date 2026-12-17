@@ -12,6 +12,7 @@
     {% endif %}
   </div>
 {% endif %}
+{% comment %}Create Your Gift Box{% endcomment %}
 {% schema %}
 {
   "name": "t:blocks.gift_builder.name",
@@ -19,12 +20,6 @@
   "enabled_on": { "templates": ["*"] },
   "stylesheet": "giftora.css",
   "javascript": "giftora.js",
-  "settings": [
-    { "type": "text", "id": "heading", "label": "t:blocks.gift_builder.settings.heading.label", "default": "Create Your Gift Box" },
-    { "type": "text", "id": "launch_text", "label": "t:blocks.gift_builder.settings.launch_text.label", "default": "Create Your Box" },
-    { "type": "text", "id": "subheading", "label": "t:blocks.gift_builder.settings.subheading.label", "default": "Choose your box size, select your favourite products and create a gift box that's uniquely yours." },
-    { "type": "text", "id": "button_text", "label": "t:blocks.gift_builder.settings.button_text.label", "default": "Add gift to cart" },
-    { "type": "color", "id": "accent", "label": "t:blocks.gift_builder.settings.accent.label", "default": "#713B61" }
-  ]
+  "settings": []
 }
 {% endschema %}

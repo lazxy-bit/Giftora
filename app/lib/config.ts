@@ -3,6 +3,7 @@ export type GiftBox = {
   name: string;
   capacity: number;
   price: number;
+  pricingType?: "fixed" | "box_plus_products";
   variantId: string;
   active: boolean;
   imageUrl: string;
@@ -132,7 +133,8 @@ export function parseConfig(value: unknown): GiftoraConfig {
     if (imageUrl && (!/^https:\/\//i.test(imageUrl) || imageUrl.length > 2048)) throw new Error("Box images must use an HTTPS URL.");
     if (box.description != null && (typeof box.description !== "string" || box.description.length > 200)) throw new Error("Box descriptions must be 200 characters or fewer.");
     if (box.active != null && typeof box.active !== "boolean") throw new Error("Choose whether each box size is enabled.");
-    return { key, name: box.name.trim(), capacity: Number(box.capacity), price: Number(box.price), variantId: box.variantId || "", active: box.active !== false, imageUrl, description: String(box.description ?? "").trim() };
+    const pricingType = box.pricingType === "box_plus_products" ? "box_plus_products" : "fixed";
+    return { key, name: box.name.trim(), capacity: Number(box.capacity), price: Number(box.price), pricingType, variantId: box.variantId || "", active: box.active !== false, imageUrl, description: String(box.description ?? "").trim() };
   });
   const linked = boxes.map(box => box.variantId).filter(Boolean);
   if (new Set(linked).size !== linked.length) throw new Error("Each box size must use a different variant.");

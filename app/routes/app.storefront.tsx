@@ -117,26 +117,52 @@ export default function StorefrontPublishPage() {
   const buttonRadius = studio.buttonStyle === "pill" ? 999 : studio.buttonStyle === "outline" ? 8 : 4;
   const mobile = viewport === "mobile";
 
-  return <GiftoraSetupFrame section="storefront" config={config} syncedAt={fetcher.data?.ok ? fetcher.data.syncedAt : data.syncedAt} canContinue={isSectionValid(config, "storefront") && !dirty} dirty={dirty}>
-    <s-section heading="Design Studio">
-      <s-paragraph>Choose a starting template, tune the visual details, and preview the same builder on desktop and mobile.</s-paragraph>
-      {upgradePrompt && (
-        <s-banner tone="warning">
-          Premium &amp; festive themes require the Growth plan ($49/month). <a href="/app/plans">Upgrade to Growth →</a>
-        </s-banner>
-      )}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12 }}>
-        {giftoraTemplates.map(template => {
-          const locked = isFreePlan && !freeTemplates.has(template.id);
+  const paletteCatalog = [
+    { key: "red-gold", name: "Red & Gold", color: "#9E1B32", tier: "free" as const },
+    { key: "pastel-pink", name: "Pastel Pink", color: "#E8B4BC", tier: "free" as const },
+    { key: "kraft-brown", name: "Kraft Brown", color: "#B88B5A", tier: "free" as const },
+    { key: "royal-plum", name: "Royal Plum & Gold", color: "#4A1954", tier: "growth" as const },
+    { key: "emerald-gold", name: "Emerald & Champagne", color: "#1F5E4B", tier: "growth" as const },
+    { key: "midnight-velvet", name: "Midnight Velvet", color: "#1E2238", tier: "growth" as const },
+    { key: "ivory-pearl", name: "Ivory Pearl", color: "#EDE6DC", tier: "growth" as const },
+    { key: "rosewood", name: "Rosewood", color: "#8E4A5A", tier: "growth" as const },
+    { key: "obsidian-gold", name: "Obsidian & Gold", color: "#1A161A", tier: "pro" as const },
+    { key: "sapphire-silk", name: "Sapphire Silk", color: "#224870", tier: "pro" as const },
+  ];
+
+  function togglePalette(p: typeof paletteCatalog[number]) {
+    const exists = config.designs.some(d => d.key === p.key || d.name === p.name);
+    if (exists) {
+      if (config.designs.length <= 1) return;
+      setConfig(current => ({ ...current, designs: current.designs.filter(d => d.key !== p.key && d.name !== p.name) }));
+    } else {
+      setConfig(current => ({ ...current, designs: [...current.designs, { key: p.key, name: p.name, color: p.color }] }));
+    }
+  }
+
+  return <s-page heading="Design Studio">
+    <s-section heading="Box Colour Palettes">
+      <s-paragraph>Select which box colour palettes customers can pick in Step 2 of the storefront widget.</s-paragraph>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
+        {paletteCatalog.map(p => {
+          const active = config.designs.some(d => d.key === p.key || d.name === p.name);
           return (
-            <button className="giftora-template-choice" key={template.id} type="button" aria-pressed={studio.templateId === template.id} onClick={() => selectTemplate(template.id)} style={{ position: "relative", padding: 16, border: `1px solid ${studio.templateId === template.id ? config.accentColor : "#e6ddea"}`, borderRadius: 14, background: studio.templateId === template.id ? "#F1EAF5" : "#FCFAFC", color: "#29252D", textAlign: "left", cursor: "pointer", boxShadow: studio.templateId === template.id ? `0 0 0 2px ${config.accentColor}22` : "0 4px 16px #39233f0d" }}>
-              <span style={{ display: "block", height: 5, marginBottom: 12, borderRadius: 8, background: template.color }} />
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <strong>{template.name}</strong>
-                {locked && <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 999, background: "rgba(230, 197, 100, 0.22)", color: "#7c5c10", border: "1px solid rgba(212, 175, 55, 0.4)" }}>🔒 Growth</span>}
+            <div key={p.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, border: active ? "1.5px solid #5A2161" : "1px solid #E6DDEA", background: "#FFFFFF" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ width: 22, height: 22, borderRadius: "50%", background: p.color, border: "1px solid rgba(0,0,0,0.12)", flexShrink: 0 }} />
+                <div>
+                  <strong style={{ fontSize: 13, color: "#2D1034", display: "block" }}>{p.name}</strong>
+                  <span style={{ fontSize: 11, color: "#6E5673" }}>{active ? "Shown to customers" : "Hidden"}</span>
+                </div>
               </div>
-              <span style={{ display: "block", marginTop: 6, color: "#706671", fontSize: 13, lineHeight: 1.4 }}>{template.description}</span>
-            </button>
+              <input
+                type="checkbox"
+                checked={active}
+                disabled={active && config.designs.length <= 1}
+                aria-label={`Toggle ${p.name}`}
+                onChange={() => togglePalette(p)}
+              />
+            </div>
           );
         })}
       </div>
@@ -146,25 +172,18 @@ export default function StorefrontPublishPage() {
       <s-paragraph>Choose which occasions shoppers can pick when building a box on the storefront.</s-paragraph>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
         {occasionCatalog.map(occ => {
-          const locked = (occ.tier === "growth" && isFreePlan) || (occ.tier === "pro" && !isProPlan);
-          const active = !locked && enabledOccasions.includes(occ.id);
+          const active = enabledOccasions.includes(occ.id);
           return (
-            <div key={occ.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, border: "1px solid #E6DDEA", background: locked ? "#FAF7FC" : "#FFFFFF" }}>
+            <div key={occ.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, border: "1px solid #E6DDEA", background: "#FFFFFF" }}>
               <div>
                 <strong style={{ fontSize: 13, color: "#2D1034", display: "block" }}>{occ.name}</strong>
-                {locked ? (
-                  <a href="/app/plans" style={{ fontSize: 11, color: "#7c5c10", textDecoration: "none", fontWeight: 600 }}>🔒 Upgrade to {occ.tier === "growth" ? "Growth" : "Pro"}</a>
-                ) : (
-                  <span style={{ fontSize: 11, color: "#6E5673" }}>{active ? "Visible to customers" : "Hidden"}</span>
-                )}
+                <span style={{ fontSize: 11, color: "#6E5673" }}>{active ? "Visible to customers" : "Hidden"}</span>
               </div>
               <input
                 type="checkbox"
                 checked={active}
-                disabled={locked}
                 aria-label={`Toggle ${occ.name}`}
                 onChange={() => {
-                  if (locked) return;
                   setEnabledOccasions(prev => prev.includes(occ.id) ? prev.filter(id => id !== occ.id) : [...prev, occ.id]);
                 }}
               />
@@ -190,21 +209,6 @@ export default function StorefrontPublishPage() {
         <s-text-field label="Banner image URL (HTTPS, optional)" value={studio.bannerImageUrl} onInput={event => updateStudio({ bannerImageUrl: event.currentTarget.value })} />
         <s-text-field label="Gift box artwork URL (HTTPS, optional)" value={studio.artworkImageUrl} onInput={event => updateStudio({ artworkImageUrl: event.currentTarget.value })} />
       </div>
-    </s-section>
-
-    <s-section heading="Gift wrap designs">
-      <s-paragraph>These choices are shown in the customer's gift design step.</s-paragraph>
-      <s-stack gap="base">
-        {config.designs.map((design, index) => <s-section key={design.id} heading={design.name}>
-          <s-stack gap="base">
-            <s-text-field label="Design name" value={design.name} maxLength={50} required onInput={event => designUpdate(index, { name: event.currentTarget.value })} />
-            <s-color-field label="Box swatch colour" value={design.color} onInput={event => designUpdate(index, { color: event.currentTarget.value })} />
-            <s-text-field label="Preview image URL (HTTPS, optional)" value={design.imageUrl} onInput={event => designUpdate(index, { imageUrl: event.currentTarget.value })} />
-            <s-button disabled={busy || config.designs.length <= 1} onClick={() => setConfig(current => ({ ...current, designs: current.designs.filter((_, i) => i !== index) }))}>Remove design</s-button>
-          </s-stack>
-        </s-section>)}
-        <s-button disabled={busy || config.designs.length >= 20} onClick={() => setConfig(current => ({ ...current, designs: [...current.designs, { id: `design-${crypto.randomUUID()}`, name: "New design", color: "#B4233D", imageUrl: "" }] }))}>Add gift wrap design</s-button>
-      </s-stack>
     </s-section>
 
     <s-section heading="Festive theme schedule">
@@ -268,5 +272,5 @@ export default function StorefrontPublishPage() {
       <s-button variant="secondary" disabled={busy || !dirty} onClick={() => setConfig(savedConfig)}>Reset unsaved changes</s-button>
       <s-button variant="primary" disabled={busy || !appearanceValid} loading={busy} onClick={save}>Save &amp; Publish</s-button>
     </div>
-  </GiftoraSetupFrame>;
+  </s-page>;
 }

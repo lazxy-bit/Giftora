@@ -158,7 +158,7 @@ export default function BoxSizesPage() {
       {config.boxes.length === 0 && (
         <s-banner tone="info">Create your first box to start offering gift boxes to customers.</s-banner>
       )}
-      <s-stack gap="base">
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16 }}>
         {config.boxes.map(box => {
           const variant = selectedProduct?.variants.nodes.find(item => item.id.split("/").pop() === box.variantId);
           const allowedProducts = config.eligibleProducts.filter(product => product.allowedBoxKeys.includes(box.key));
@@ -167,7 +167,7 @@ export default function BoxSizesPage() {
               {box.imageUrl ? (
                 <s-image src={box.imageUrl} alt={box.name} aspectRatio="1/1" objectFit="cover" />
               ) : (
-                <div style={{ width: 84, height: 84, borderRadius: 12, background: "linear-gradient(135deg, #33133D, #5A2161)", display: "flex", alignItems: "center", justifyContent: "center", color: "#E6C564", fontFamily: "Georgia, serif", fontSize: 14, textAlign: "center", padding: 6 }}>
+                <div style={{ width: "100%", height: 84, borderRadius: 12, background: "linear-gradient(135deg, #33133D, #5A2161)", display: "flex", alignItems: "center", justifyContent: "center", color: "#E6C564", fontFamily: "Georgia, serif", fontSize: 14, textAlign: "center", padding: 6 }}>
                   {box.name}
                 </div>
               )}
@@ -189,7 +189,7 @@ export default function BoxSizesPage() {
             </s-stack>
           </s-section></div>;
         })}
-      </s-stack>
+      </div>
     </s-section>
 
     <s-section heading="Gift Box product and variants">
@@ -230,6 +230,36 @@ export default function BoxSizesPage() {
           )}
           <s-text-field label="Description (optional)" value={editing.draft.description} maxLength={200} onInput={event => { const value = event.currentTarget.value; setEditing(current => current && ({ ...current, draft: { ...current.draft, description: value } })); }} />
           <s-checkbox label="Shown to customers" checked={editing.draft.active} onChange={event => { const active = event.currentTarget.checked; setEditing(current => current && ({ ...current, draft: { ...current.draft, active } })); }} />
+        </div>
+
+        <div style={{ padding: 14, borderRadius: 12, border: "1px solid #E6DDEA", background: "#fff" }}>
+          <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>Pricing type</h3>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13 }}>
+              <input
+                type="radio"
+                name="pricingType"
+                checked={(editing.draft.pricingType || "fixed") === "fixed"}
+                onChange={() => setEditing(current => current && ({ ...current, draft: { ...current.draft, pricingType: "fixed" } }))}
+              />
+              <span>Fixed price (one price for the whole box)</span>
+            </label>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, opacity: plan === "free" ? 0.6 : 1 }}>
+              <input
+                type="radio"
+                name="pricingType"
+                disabled={plan === "free"}
+                checked={editing.draft.pricingType === "box_plus_products"}
+                onChange={() => setEditing(current => current && ({ ...current, draft: { ...current.draft, pricingType: "box_plus_products" } }))}
+              />
+              <span>Box charge + product prices {plan === "free" ? "🔒 (Growth)" : ""}</span>
+            </label>
+          </div>
+          {(editing.draft.pricingType || "fixed") === "fixed" && (
+            <p style={{ margin: "8px 0 0", fontSize: 12, color: "#6E5673" }}>
+              Item prices are hidden in the widget. Make sure your box price covers the cost of {editing.draft.capacity} eligible items.
+            </p>
+          )}
         </div>
 
         <div style={{ padding: 14, borderRadius: 12, border: "1px solid #E6DDEA", background: "#fff" }}>
