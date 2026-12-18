@@ -297,6 +297,7 @@
         stageWrap.innerHTML = window.renderCode3DGiftBox({
           size: box()?.name || "medium",
           theme: design()?.name || "Pastel Pink",
+          color: design()?.color || "",
           isOpen: state.step > 0,
           items: state.items,
           cardText: state.message || (state.recipient ? `Dear ${state.recipient},` : "with love"),
@@ -383,13 +384,16 @@
 
 /* Pure-Code 3D Isometric Gift Box Helper & Body-Mounted Modal Centering */
 (function () {
-  function getThemePalette(theme) {
+  function getThemePalette(theme, customColor) {
     const key = String(theme || "").toLowerCase();
     if (key.includes("red")) {
       return { box: "#7A1324", shadow: "#4E0A16", ribbon: "#D4AF37", highlight: "#F5E08E" };
     }
     if (key.includes("kraft") || key.includes("brown")) {
       return { box: "#B88B5A", shadow: "#8F683E", ribbon: "#E5D3B3", highlight: "#FAF2E4" };
+    }
+    if (customColor && /^#[0-9a-f]{3,8}$/i.test(customColor.trim())) {
+      return { box: customColor.trim(), shadow: customColor.trim(), ribbon: "#D4AF37", highlight: "#F5E08E" };
     }
     return { box: "#E8B4BC", shadow: "#C98E98", ribbon: "#DFC29B", highlight: "#F7E8D0" };
   }
@@ -398,7 +402,7 @@
     const size = String((opts && opts.size) || "medium").toLowerCase();
     const sizeClass = size.includes("small") ? "is-small" : size.includes("large") ? "is-large" : "is-medium";
     const isOpen = Boolean(opts && opts.isOpen);
-    const palette = getThemePalette(opts && opts.theme);
+    const palette = getThemePalette(opts && opts.theme, opts && opts.color);
     const cardText = (opts && opts.cardText) ? String(opts.cardText).slice(0, 60) : "with love";
 
     const bowSvg = !isOpen

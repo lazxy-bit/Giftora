@@ -77,6 +77,25 @@ export default function ProductsRestrictionsPage() {
     setConfig(current => ({ ...current, eligibleProducts: current.eligibleProducts.map(product => product.id === id ? { ...product, ...update } : product) }));
   }
 
+  async function pickProductsFromShopify() {
+    const picker = (window as unknown as { shopify?: { resourcePicker?: (opts: { type: string; multiple: boolean; selectionIds?: Array<{ id: string }> }) => Promise<Array<{ id: string; handle: string; title: string }> | undefined> } }).shopify?.resourcePicker;
+    if (!picker) return;
+    const picked = await picker({
+      type: "product",
+      multiple: true,
+      selectionIds: config.eligibleProducts.map(p => ({ id: p.id })),
+    });
+    if (!Array.isArray(picked)) return;
+    const existingMap = new Map(config.eligibleProducts.map(p => [p.id, p]));
+    const nextProducts = picked
+      .filter(p => p.id !== config.giftBoxProductId && p.handle !== "gift-box")
+      .map(p => existingMap.get(p.id) || { id: p.id, handle: p.handle, title: p.title, maxQuantity: 20, allowedBoxKeys: activeBoxes.map(b => b.key) });
+    setConfig(current => ({ ...current, eligibleProducts: nextProducts }));
+    const form = new FormData();
+    form.set("patch", JSON.stringify({ eligibleProducts: nextProducts }));
+    fetcher.submit(form, { method: "post" });
+  }
+
   function save() {
     const form = new FormData();
     form.set("patch", JSON.stringify({ eligibleProducts: config.eligibleProducts }));
@@ -93,11 +112,10 @@ export default function ProductsRestrictionsPage() {
     <s-section heading="Products & restrictions">
       <s-paragraph>Search the live Shopify catalog. Only selected, available products appear in the customer builder. You can set a per-product limit and choose which active box sizes allow it.</s-paragraph>
       <s-paragraph>Current active boxes allow up to {maxCapacity} items each. The builder enforces each size’s capacity and each product’s selected quantity limit.</s-paragraph>
-      <form className="giftora-product-search" onSubmit={searchProducts} style={{ display: "flex", gap: 8, alignItems: "end", marginBottom: 16 }}>
-        <label style={{ flex: 1 }}>Search Shopify products<input aria-label="Search Shopify products" value={search} onChange={event => setSearch(event.currentTarget.value)} placeholder="Search by product title" style={{ display: "block", width: "100%", minHeight: 40 }} /></label>
-        <s-button type="submit">Search</s-button>
-      </form>
-      {data.productsError ? <s-banner tone="warning">Shopify products could not be loaded. Your saved eligibility settings are safe. <s-button onClick={() => revalidator.revalidate()}>Retry</s-button></s-banner> : data.products.length ? <div className="giftora-product-grid-admin" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(270px,1fr))", gap: 12 }}>
+      <div style={{ margin: "10px 0 16px" }}>
+        <s-button variant="primary" onClick={pickProductsFromShopify}>Pick products from Shopify</s-button>
+      </div>
+      {data.products.length ? <div className="giftora-product-grid-admin" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(270px,1fr))", gap: 12 }}>
         {data.products.map(product => {
           const selection = selected.get(product.id);
           return <div key={product.id} className="giftora-product-admin-card"><s-section>
