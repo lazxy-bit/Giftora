@@ -1,6 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { useFetcher, useLoaderData } from "react-router";
 import { getPlanStatus, setDemoPlan, type GiftoraPlan } from "../lib/plan-access.server";
+import { graphql } from "../lib/graphql.server";
 import { authenticate } from "../shopify.server";
 
 export async function loader({ request }: LoaderFunctionArgs) {
@@ -17,6 +18,14 @@ export async function action({ request }: ActionFunctionArgs) {
     const target = formData.get("plan");
     if (target === "free" || target === "growth" || target === "pro") {
       setDemoPlan(session.shop, target);
+      try {
+        const shopRes = await graphql(admin, `#graphql query GiftoraShopBadge { shop { id metafield(namespace: "giftora", key: "studio_config") { value } } }`);
+        const current = JSON.parse(shopRes?.shop?.metafield?.value || "{}");
+        current.showPoweredByBadge = target !== "pro";
+        await graphql(admin, `#graphql mutation GiftoraSetBadge($metafields: [MetafieldsSetInput!]!) { metafieldsSet(metafields: $metafields) { userErrors { message } } }`, {
+          metafields: [{ ownerId: shopRes.shop.id, namespace: "giftora", key: "studio_config", type: "json", value: JSON.stringify(current) }],
+        });
+      } catch { /* Non-fatal in local dev */ }
     }
   }
   return { ok: true };
@@ -49,7 +58,7 @@ export default function PlansPage() {
         "3 boxes with fixed box prices",
         "Fixed price mode only",
         "Up to 10 eligible products per box",
-        "Free gift templates & 3 designs",
+        "Everyday occasion only & 3 colour palettes",
         "\"Powered by Giftora\" badge shown",
       ],
     },
@@ -63,7 +72,7 @@ export default function PlansPage() {
         "Up to 10 boxes, editable names & prices",
         "Fixed price or box + product prices",
         "Up to 100 eligible products per box",
-        "Free + Growth templates & all designs",
+        "Up to 5 occasions & 8 colour palettes",
         "Editable widget text & accent colour",
       ],
     },
@@ -75,7 +84,7 @@ export default function PlansPage() {
       features: [
         "Everything in Growth",
         "Unlimited boxes & eligible products",
-        "All gift templates unlocked",
+        "Unlimited occasions & all colour palettes",
         "\"Powered by Giftora\" badge removed",
         "Priority support",
       ],

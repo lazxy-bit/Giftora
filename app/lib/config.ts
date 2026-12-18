@@ -20,6 +20,8 @@ export type GiftoraStudio = {
   productCardStyle: "soft" | "framed" | "minimal";
   buttonStyle: "solid" | "outline" | "pill";
   artworkImageUrl: string;
+  widgetSize?: "compact" | "medium" | "large";
+  widgetDisplay?: "card" | "icon";
   schedule: { enabled: boolean; templateId: GiftoraTemplateId; startDate: string; endDate: string; automatic: boolean };
 };
 
@@ -177,6 +179,8 @@ export function parseConfig(value: unknown): GiftoraConfig {
     productCardStyle: studioIn.productCardStyle,
     buttonStyle: studioIn.buttonStyle,
     artworkImageUrl: studioIn.artworkImageUrl.trim(),
+    widgetSize: studioIn.widgetSize === "compact" || studioIn.widgetSize === "large" ? studioIn.widgetSize : "medium",
+    widgetDisplay: studioIn.widgetDisplay === "icon" ? "icon" : "card",
     schedule: { ...scheduleIn },
   };
 

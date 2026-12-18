@@ -58,7 +58,10 @@ export default function GeneralSettings() {
   const savedConfig = fetcher.data?.ok && fetcher.data.config ? fetcher.data.config : data.config;
 
   const dirty = sectionIsDirty(config, savedConfig, "general");
-  return <GiftoraSetupFrame section="general" config={config} syncedAt={fetcher.data?.ok ? fetcher.data.syncedAt : data.syncedAt} canContinue={isSectionValid(config, "general") && !dirty} dirty={dirty}>
+  const [previewViewport, setPreviewViewport] = useState<"desktop" | "mobile">("desktop");
+  const storeSlug = data.shop.replace(/\.myshopify\.com$/i, "");
+  const themeEditorUrl = `https://admin.shopify.com/store/${storeSlug}/themes/current/editor`;
+  return <s-page heading="Widget Settings">
     <s-section heading="App activation and box identity">
       <s-paragraph>Control whether shoppers can open the builder and set the name used for the purchasable Gift Box product.</s-paragraph>
       <s-stack gap="base">
@@ -99,8 +102,36 @@ export default function GeneralSettings() {
       <s-paragraph>When disabled, Giftora clears the saved browser draft and starts a fresh builder next time.</s-paragraph>
     </s-section>
 
+    <s-section heading="How your widget looks on the storefront">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 12, flexWrap: "wrap" }}>
+        <s-paragraph>Live preview of your launch button and builder modal.</s-paragraph>
+        <div style={{ display: "flex", gap: 6 }}>
+          <s-button variant={previewViewport === "desktop" ? "primary" : "secondary"} onClick={() => setPreviewViewport("desktop")}>Desktop</s-button>
+          <s-button variant={previewViewport === "mobile" ? "primary" : "secondary"} onClick={() => setPreviewViewport("mobile")}>Mobile</s-button>
+        </div>
+      </div>
+      <div style={{ maxWidth: previewViewport === "mobile" ? 360 : "100%", margin: "0 auto", padding: 20, borderRadius: 16, border: "1px solid #E6DDEA", background: "#FAF8F6", display: "grid", gap: 16 }}>
+        <div style={{ padding: 16, borderRadius: 14, background: "#fff", border: "1px solid #E6DDEA", textAlign: "center" }}>
+          <button type="button" style={{ padding: "12px 24px", border: 0, borderRadius: 999, background: config.accentColor || "#5A2161", color: "#fff", fontWeight: 600, fontSize: 14 }}>
+            {config.launchLabel || "Create Your Box"}
+          </button>
+          {config.storefrontDescription && <p style={{ margin: "8px 0 0", fontSize: 12, color: "#6E5673" }}>{config.storefrontDescription}</p>}
+        </div>
+        <div style={{ padding: 18, borderRadius: 16, background: "#FDFBF9", border: "1px solid #E6DDEA" }}>
+          <h3 style={{ margin: "0 0 6px", fontFamily: "Georgia, serif", color: "#2D1034" }}>{config.widgetHeading || "Create Your Gift Box"}</h3>
+          <p style={{ margin: "0 0 12px", fontSize: 12, color: "#6E5673" }}>{config.widgetDescription}</p>
+          <button type="button" style={{ padding: "10px 20px", border: 0, borderRadius: 10, background: config.accentColor || "#5A2161", color: "#fff", fontWeight: 600, fontSize: 13 }}>
+            {config.buttonLabel || "Add gift to cart"}
+          </button>
+        </div>
+      </div>
+    </s-section>
+
     <s-section heading="Install the storefront builder">
-      <s-paragraph>Settings sync to the app installation. The app cannot confirm whether either entry point is active in the published theme.</s-paragraph>
+      <s-paragraph>Settings sync to the app installation. Open the Shopify Theme Editor to place or manage the Gift Builder app block.</s-paragraph>
+      <div style={{ margin: "10px 0 12px" }}>
+        <a href={themeEditorUrl} target="_top" rel="noreferrer"><s-button variant="secondary">Open Theme Editor</s-button></a>
+      </div>
       <s-ordered-list>
         <s-list-item>For an inline builder, open the theme editor, choose a page template, then add Apps → Gift Builder to a section that accepts app blocks.</s-list-item>
         <s-list-item>For a floating button, open Theme settings → App embeds, enable Floating Gift Builder, choose its position, then save.</s-list-item>
@@ -112,5 +143,5 @@ export default function GeneralSettings() {
 
     {fetcher.data && <s-banner tone={fetcher.data.ok ? "success" : "critical"}>{fetcher.data.message}</s-banner>}
     <s-button variant="primary" disabled={busy || !isSectionValid(config, "general")} loading={busy} onClick={submit}>Save settings</s-button>
-  </GiftoraSetupFrame>;
+  </s-page>;
 }

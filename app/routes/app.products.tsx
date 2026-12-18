@@ -89,7 +89,7 @@ export default function ProductsRestrictionsPage() {
   const savedConfig = fetcher.data?.ok && fetcher.data.config ? fetcher.data.config : data.config;
 
   const dirty = sectionIsDirty(config, savedConfig, "products");
-  return <GiftoraSetupFrame section="products" config={config} syncedAt={fetcher.data?.ok ? fetcher.data.syncedAt : data.syncedAt} canContinue={isSectionValid(config, "products") && !dirty} dirty={dirty}>
+  return <s-page heading="Manage Products">
     <s-section heading="Products & restrictions">
       <s-paragraph>Search the live Shopify catalog. Only selected, available products appear in the customer builder. You can set a per-product limit and choose which active box sizes allow it.</s-paragraph>
       <s-paragraph>Current active boxes allow up to {maxCapacity} items each. The builder enforces each size’s capacity and each product’s selected quantity limit.</s-paragraph>
@@ -122,5 +122,5 @@ export default function ProductsRestrictionsPage() {
     </s-section>
     {fetcher.data && <s-banner tone={fetcher.data.ok ? "success" : "critical"}>{fetcher.data.message}</s-banner>}
     <s-button variant="primary" disabled={busy} loading={busy} onClick={save}>Save product restrictions</s-button>
-  </GiftoraSetupFrame>;
+  </s-page>;
 }

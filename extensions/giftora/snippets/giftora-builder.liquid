@@ -19,6 +19,9 @@ Renders the shared Giftora builder markup for the app block and floating app emb
 {% assign giftora_button_label = giftora_settings.buttonLabel | default: block_settings.button_text %}
 {% assign giftora_accent = block_settings.accent | default: giftora_settings.accentColor %}
 <div class="giftora-builder{% if floating %} giftora-builder--floating giftora-builder--{{ position | default: 'bottom-right' | escape }}{% endif %}" data-giftora-builder{% if floating %} data-giftora-floating="true"{% endif %}
+  data-widget-size="{{ giftora_settings.studio.widgetSize | default: 'medium' | escape }}"
+  data-widget-font="{{ giftora_settings.studio.typography | default: 'serif' | escape }}"
+  data-widget-display="{{ giftora_settings.studio.widgetDisplay | default: 'card' | escape }}"
   data-shop="{{ shop_domain | escape }}"
   data-currency="{{ currency | escape }}"
   data-root="{{ root_url | escape }}"
@@ -34,6 +37,9 @@ Renders the shared Giftora builder markup for the app block and floating app emb
   {% unless floating %}
     <button type="button" class="giftora-launch">{{ giftora_launch_label | escape }}</button>
     {% if giftora_settings.storefrontDescription != blank %}<p class="giftora-storefront-description">{{ giftora_settings.storefrontDescription | escape }}</p>{% endif %}
+    {% if shop.metafields.giftora.studio_config.value.showPoweredByBadge != false %}
+      <p class="giftora-powered-by" style="margin:8px 0 0;font-size:11px;color:#786F7D;text-align:center;letter-spacing:0.02em;">Powered by <strong>Giftora</strong></p>
+    {% endif %}
   {% endunless %}
   {% if floating %}<button type="button" class="giftora-launch">{{ giftora_launch_label | escape }}</button>{% endif %}
   <dialog class="giftora-panel" aria-label="{{ giftora_heading | escape }}">

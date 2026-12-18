@@ -145,22 +145,27 @@ export default function StorefrontPublishPage() {
       <s-paragraph>Select which box colour palettes customers can pick in Step 2 of the storefront widget.</s-paragraph>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
         {paletteCatalog.map(p => {
-          const active = config.designs.some(d => d.key === p.key || d.name === p.name);
+          const locked = (p.tier === "growth" && isFreePlan) || (p.tier === "pro" && !isProPlan);
+          const active = !locked && config.designs.some(d => d.key === p.key || d.name === p.name);
           return (
-            <div key={p.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, border: active ? "1.5px solid #5A2161" : "1px solid #E6DDEA", background: "#FFFFFF" }}>
+            <div key={p.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, border: active ? "1.5px solid #5A2161" : "1px solid #E6DDEA", background: locked ? "#FAF7FC" : "#FFFFFF" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <span style={{ width: 22, height: 22, borderRadius: "50%", background: p.color, border: "1px solid rgba(0,0,0,0.12)", flexShrink: 0 }} />
                 <div>
                   <strong style={{ fontSize: 13, color: "#2D1034", display: "block" }}>{p.name}</strong>
-                  <span style={{ fontSize: 11, color: "#6E5673" }}>{active ? "Shown to customers" : "Hidden"}</span>
+                  {locked ? (
+                    <a href="/app/plans" style={{ fontSize: 11, color: "#7c5c10", textDecoration: "none", fontWeight: 600 }}>🔒 Upgrade to {p.tier === "growth" ? "Growth" : "Pro"}</a>
+                  ) : (
+                    <span style={{ fontSize: 11, color: "#6E5673" }}>{active ? "Shown to customers" : "Hidden"}</span>
+                  )}
                 </div>
               </div>
               <input
                 type="checkbox"
                 checked={active}
-                disabled={active && config.designs.length <= 1}
+                disabled={locked || (active && config.designs.length <= 1)}
                 aria-label={`Toggle ${p.name}`}
-                onChange={() => togglePalette(p)}
+                onChange={() => !locked && togglePalette(p)}
               />
             </div>
           );
@@ -172,18 +177,25 @@ export default function StorefrontPublishPage() {
       <s-paragraph>Choose which occasions shoppers can pick when building a box on the storefront.</s-paragraph>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 10 }}>
         {occasionCatalog.map(occ => {
-          const active = enabledOccasions.includes(occ.id);
+          const locked = (occ.tier === "growth" && isFreePlan) || (occ.tier === "pro" && !isProPlan);
+          const active = !locked && enabledOccasions.includes(occ.id);
           return (
-            <div key={occ.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, border: "1px solid #E6DDEA", background: "#FFFFFF" }}>
+            <div key={occ.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "10px 14px", borderRadius: 12, border: "1px solid #E6DDEA", background: locked ? "#FAF7FC" : "#FFFFFF" }}>
               <div>
                 <strong style={{ fontSize: 13, color: "#2D1034", display: "block" }}>{occ.name}</strong>
-                <span style={{ fontSize: 11, color: "#6E5673" }}>{active ? "Visible to customers" : "Hidden"}</span>
+                {locked ? (
+                  <a href="/app/plans" style={{ fontSize: 11, color: "#7c5c10", textDecoration: "none", fontWeight: 600 }}>🔒 Upgrade to {occ.tier === "growth" ? "Growth" : "Pro"}</a>
+                ) : (
+                  <span style={{ fontSize: 11, color: "#6E5673" }}>{active ? "Visible to customers" : "Hidden"}</span>
+                )}
               </div>
               <input
                 type="checkbox"
                 checked={active}
+                disabled={locked}
                 aria-label={`Toggle ${occ.name}`}
                 onChange={() => {
+                  if (locked) return;
                   setEnabledOccasions(prev => prev.includes(occ.id) ? prev.filter(id => id !== occ.id) : [...prev, occ.id]);
                 }}
               />
@@ -200,6 +212,30 @@ export default function StorefrontPublishPage() {
         </s-banner>
       )}
       <s-color-field label="Brand accent colour" value={config.accentColor} onInput={event => { const accentColor = event.currentTarget.value; setConfig(current => ({ ...current, accentColor })); }} />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 12, marginTop: 12 }}>
+        <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+          <span>Widget size {isFreePlan ? "🔒 (Growth)" : ""}</span>
+          <select disabled={isFreePlan} value={(studio as any).widgetSize || "medium"} onChange={e => updateStudio({ widgetSize: e.currentTarget.value } as any)}>
+            <option value="compact">Compact</option>
+            <option value="medium">Medium</option>
+            <option value="large">Large</option>
+          </select>
+        </label>
+        <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+          <span>Widget font {isFreePlan ? "🔒 (Growth)" : ""}</span>
+          <select disabled={isFreePlan} value={studio.typography || "serif"} onChange={e => updateStudio({ typography: e.currentTarget.value as any })}>
+            <option value="sans">Clean Sans-serif</option>
+            <option value="serif">Editorial Serif</option>
+          </select>
+        </label>
+        <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+          <span>Storefront display {isFreePlan ? "🔒 (Growth)" : ""}</span>
+          <select disabled={isFreePlan} value={(studio as any).widgetDisplay || "card"} onChange={e => updateStudio({ widgetDisplay: e.currentTarget.value } as any)}>
+            <option value="card">Card &amp; Button</option>
+            <option value="icon">Gift Icon Only</option>
+          </select>
+        </label>
+      </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12, marginTop: 12 }}>
         <label>Typography<select value={studio.typography} onChange={event => updateStudio({ typography: event.currentTarget.value as GiftoraStudio["typography"] })}><option value="serif">Refined serif</option><option value="sans">Clean sans serif</option></select></label>
         <label>Product card style<select value={studio.productCardStyle} onChange={event => updateStudio({ productCardStyle: event.currentTarget.value as GiftoraStudio["productCardStyle"] })}><option value="soft">Soft corners</option><option value="framed">Fine frame</option><option value="minimal">Minimal</option></select></label>
@@ -216,7 +252,31 @@ export default function StorefrontPublishPage() {
       <s-checkbox label="Enable a scheduled theme" checked={studio.schedule.enabled} onChange={event => updateSchedule({ enabled: event.currentTarget.checked })} />
       {studio.schedule.enabled && <>
         <label style={{ display: "block", marginTop: 12 }}>Scheduled theme<select value={studio.schedule.templateId} onChange={event => updateSchedule({ templateId: event.currentTarget.value as GiftoraTemplateId })}>{giftoraTemplates.filter(template => ["diwali", "christmas", "valentines", "holi", "raksha-bandhan"].includes(template.id)).map(template => <option key={template.id} value={template.id}>{template.name}</option>)}</select></label>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12, marginTop: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 12, marginTop: 12 }}>
+        <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+          <span>Widget size {isFreePlan ? "🔒 (Growth)" : ""}</span>
+          <select disabled={isFreePlan} value={(studio as any).widgetSize || "medium"} onChange={e => updateStudio({ widgetSize: e.currentTarget.value } as any)}>
+            <option value="compact">Compact</option>
+            <option value="medium">Medium</option>
+            <option value="large">Large</option>
+          </select>
+        </label>
+        <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+          <span>Widget font {isFreePlan ? "🔒 (Growth)" : ""}</span>
+          <select disabled={isFreePlan} value={studio.typography || "serif"} onChange={e => updateStudio({ typography: e.currentTarget.value as any })}>
+            <option value="sans">Clean Sans-serif</option>
+            <option value="serif">Editorial Serif</option>
+          </select>
+        </label>
+        <label style={{ display: "grid", gap: 4, fontSize: 13 }}>
+          <span>Storefront display {isFreePlan ? "🔒 (Growth)" : ""}</span>
+          <select disabled={isFreePlan} value={(studio as any).widgetDisplay || "card"} onChange={e => updateStudio({ widgetDisplay: e.currentTarget.value } as any)}>
+            <option value="card">Card &amp; Button</option>
+            <option value="icon">Gift Icon Only</option>
+          </select>
+        </label>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 12, marginTop: 12 }}>
           <label>Start date<input type="date" value={studio.schedule.startDate} onChange={event => updateSchedule({ startDate: event.currentTarget.value })} /></label>
           <label>End date<input type="date" value={studio.schedule.endDate} onChange={event => updateSchedule({ endDate: event.currentTarget.value })} /></label>
         </div>
